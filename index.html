@@ -57,6 +57,9 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 .item b{font-variant-numeric:tabular-nums}
 .item .x{background:none;border:0;color:var(--rd);font-size:22px;padding:0 6px;cursor:pointer}
 .addrow{display:grid;grid-template-columns:1.5fr 1fr auto;gap:8px;align-items:end;margin-top:12px}
+.chips{display:flex;gap:8px;margin-top:8px}
+.chip{flex:1;padding:11px 4px;border-radius:12px;border:1px solid #1f4d31;background:var(--grbg);color:var(--gr);font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chip:active{transform:scale(.96)}
 .btn.add{width:auto;padding:12px 16px;font-size:16px}
 .empty{color:var(--mu);font-size:14px;padding:6px 0}
 </style>
@@ -74,6 +77,16 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
     <button id="addVisa" type="button" class="btn visa">+1 فيزا</button>
   </div>
   <button id="undo" type="button" class="btn ghost" disabled>↩ تراجع عن آخر أوردر</button>
+  <div style="margin-top:14px;font-size:13px;color:var(--mu)">💰 جالك تبس؟</div>
+  <div class="chips">
+    <button type="button" class="chip" data-tip="5">+5</button>
+    <button type="button" class="chip" data-tip="10">+10</button>
+    <button type="button" class="chip" data-tip="20">+20</button>
+  </div>
+  <div class="addrow" style="grid-template-columns:1fr auto">
+    <div><label for="newtip">مبلغ تاني</label><input id="newtip" type="number" inputmode="decimal" min="0" placeholder="مثلًا 12"></div>
+    <button id="addTip" type="button" class="btn add">+ تبس</button>
+  </div>
   <div class="note">الزرار بيزوّد الإجمالي تلقائي، وزرار الفيزا بيزوّد الفيزا كمان.</div>
 </div>
 
@@ -236,6 +249,10 @@ function addItem(){
   items.push({n:$('newname').value.trim()||'مصروف',a});
   $('newname').value='';$('newamt').value='';render();
 }
+function addTips(v){
+  if(!(v>0))return;
+  $('tips').value=n('tips')+v;render();
+}
 function bump(kind){
   markToday();
   $('total').value=n('total')+1;
@@ -252,6 +269,8 @@ $('addCash').addEventListener('click',()=>bump('cash'));
 $('addVisa').addEventListener('click',()=>bump('visa'));
 $('undo').addEventListener('click',undo);
 $('addItem').addEventListener('click',addItem);
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>addTips(parseFloat(b.dataset.tip))));
+$('addTip').addEventListener('click',()=>{addTips(parseFloat($('newtip').value));$('newtip').value=''});
 load();
 if(days.size===0&&n('total')>0)markToday();
 ['total','visa'].forEach(i=>$(i).addEventListener('input',markToday));
