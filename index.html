@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة حساب الدليفري</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f0f12">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="حاسبة للطيار الدليفري: تدخل عدد الأوردرات الكلي وأوردرات الفيزا والمصاريف والسلفة فتظهر الفلوس اللي في الجيب واللي في الابلكيشن وما عليك، مع تقدم نحو تارجت آخر الشهر. صفحة داكنة بالعربي للموبايل. تعرف أيضًا بحاسبة أرباح التوصيل.">
+<style>
+:root{--bg:#0f0f12;--card:#1c1c21;--line:#2c2c33;--tx:#f2f2f4;--mu:#9a9aa5;--gr:#4ade80;--grbg:#14301f;--am:#fbbf24;--ambg:#3a2e12;--rd:#f87171;--rdbg:#3a1616}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.5;padding:16px 16px 40px;max-width:520px;margin-inline:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1{font-size:22px;margin:4px 0 14px}
+h2{font-size:15px;color:var(--mu);margin:0 0 10px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
+input[type=number]{width:100%;background:#121216;color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:20px;font-weight:700;font-family:inherit}
+input[type=number]:focus{outline:2px solid #6b7cff;border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row+.row{margin-top:10px}
+.hero{background:var(--grbg);border-color:#1f4d31}
+.hero .k{color:var(--gr);font-size:14px}
+.hero .v{font-size:38px;font-weight:800;color:var(--gr)}
+.hero .s{font-size:13px;color:#86d9a5}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{border-radius:16px;padding:12px;border:1px solid var(--line);background:var(--card)}
+.tile.full{grid-column:1/-1}
+.tile .k{font-size:13px;color:var(--mu)}
+.tile .v{font-size:26px;font-weight:800}
+.tile .s{font-size:12px;color:var(--mu)}
+.tile.am{background:var(--ambg);border-color:#5a4718}.tile.am .v,.tile.am .k{color:var(--am)}
+.tile.rd{background:var(--rdbg);border-color:#5a2222}.tile.rd .v,.tile.rd .k{color:var(--rd)}
+.bar{height:14px;background:#121216;border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--gr);border-radius:99px;transition:width .3s}
+.big{font-size:28px;font-weight:800}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}
+.ok{background:var(--grbg);color:var(--gr)}.warn{background:var(--ambg);color:var(--am)}.bad{background:var(--rdbg);color:var(--rd)}
+.line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.line:last-child{border-bottom:0}
+.line b{font-variant-numeric:tabular-nums}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;color:var(--tx)}
+.chk input{width:22px;height:22px}
+details summary{cursor:pointer;color:var(--mu);font-size:14px}
+.note{font-size:12px;color:var(--mu);margin-top:8px}
+</style>
+</head>
+<body>
+<h1>حاسبة الدليفري 🛵</h1>
+
+<div class="card">
+  <div class="row">
+    <div><label for="total">إجمالي الأوردرات</label><input id="total" type="number" inputmode="numeric" min="0" value="46"></div>
+    <div><label for="visa">منهم فيزا</label><input id="visa" type="number" inputmode="numeric" min="0" value="16"></div>
+  </div>
+  <div class="note">أرقام أول 3 أيام (15 و16 و17 ديسمبر) متعبية كمثال، غيّرها بأرقامك.</div>
+</div>
+
+<div class="card hero">
+  <div class="k">صافي ربحك (بعد المصاريف)</div>
+  <div class="v" id="net">0 ج</div>
+  <div class="s" id="netsub"></div>
+</div>
+
+<div class="tiles">
+  <div class="tile"><div class="k">ملكك في الجيب</div><div class="v" id="mine">0</div><div class="s">كاش الـ20 − المصاريف</div></div>
+  <div class="tile am"><div class="k">ليك في الابلكيشن</div><div class="v" id="inapp">0</div><div class="s" id="inappsub">فيزا + عروض</div></div>
+  <div class="tile rd"><div class="k">عليك لصاحبك</div><div class="v" id="owed">0</div><div class="s" id="owedsub"></div></div>
+  <div class="tile"><div class="k">المفروض في جيبك</div><div class="v" id="expected">0</div><div class="s" id="expectedsub"></div></div>
+  <div class="tile full"><div class="k">💰 التبس معاك (صرّفه براحتك)</div><div class="v" id="tipsleft" style="color:var(--gr)">0</div><div class="s" id="tipssub">مش داخل في فلوس الشغل ولا التارجت</div></div>
+  <div class="tile full" id="difftile" hidden><div class="k">الفرق عن اللي عدّيته</div><div class="v" id="diff">0</div><div class="s" id="diffsub"></div></div>
+</div>
+
+<div class="card">
+  <h2>التارجت آخر الشهر</h2>
+  <div class="row">
+    <div><label for="target">التارجت (صافي)</label><input id="target" type="number" inputmode="numeric" min="0" value="5500"></div>
+    <div><label for="remdays">أيام الشغل الباقية</label><input id="remdays" type="number" inputmode="numeric" min="0" placeholder="تلقائي"></div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="line"><span>وصلت لـ</span><b id="pct">0%</b></div>
+  <div class="line"><span>باقي لك</span><b id="remain">0 ج</b></div>
+  <div class="line"><span>أيام باقية</span><b id="days">0</b></div>
+  <div class="line"><span>لازم يوميًا (صافي)</span><b id="perday">0 ج</b></div>
+  <div class="line"><span>يعني أوردرات في اليوم</span><b id="ordday">0</b></div>
+  <div class="line"><span>لو كملت بنفس المعدل هتوصل</span><b id="proj">0 ج</b></div>
+  <div style="margin-top:10px"><span class="pill" id="status"></span></div>
+  <div class="note">التوقع بيحسب كسبك اليومي اللي فات، وبيخصم منه "مصاريف متوقعة يوميًا" لو كتبت رقم (الافتراضي 0). الباقة والهولدر والأكل اللي اتدفع مش بيتكرروا في التوقع.</div>
+</div>
+
+<div class="card">
+  <h2>التبس</h2>
+  <div class="row">
+    <div><label for="tips">إجمالي التبس اللي أخدته</label><input id="tips" type="number" inputmode="numeric" min="0" value="0"></div>
+    <div><label for="tipspent">صرفت منه</label><input id="tipspent" type="number" inputmode="numeric" min="0" value="0"></div>
+  </div>
+  <div class="note">التبس فلوس زيادة من الزبون، بتتحسب لوحدها ومش بتتخصم من فلوس الشغل.</div>
+</div>
+
+<div class="card">
+  <h2>المصاريف اللي اتدفعت (من فلوس الشغل)</h2>
+  <div class="row">
+    <div><label for="e_data">الباقة (شهرية)</label><input id="e_data" type="number" inputmode="numeric" min="0" value="250"></div>
+    <div><label for="e_once">الهولدر</label><input id="e_once" type="number" inputmode="numeric" min="0" value="200"></div>
+  </div>
+  <div class="row">
+    <div><label for="e_food">الأكل (اتدفع)</label><input id="e_food" type="number" inputmode="numeric" min="0" value="205"></div>
+    <div><label for="e_other">مصاريف تانية</label><input id="e_other" type="number" inputmode="numeric" min="0" value="0"></div>
+  </div>
+  <div class="row">
+    <div><label for="expday">مصاريف متوقعة يوميًا (للتوقع)</label><input id="expday" type="number" inputmode="numeric" min="0" value="0"></div>
+  </div>
+  <div class="row">
+    <div><label for="loan">السلفة من صاحبك</label><input id="loan" type="number" inputmode="numeric" min="0" value="300"></div>
+    <div><label for="worked">أيام الشغل اللي فاتت</label><input id="worked" type="number" inputmode="numeric" min="1" value="3"></div>
+  </div>
+  <label class="chk"><input id="repaid" type="checkbox"> رجعت السلفة لصاحبي</label>
+  <div class="row" style="margin-top:12px">
+    <div><label for="pocket">عدّيت في جيبي (اختياري)</label><input id="pocket" type="number" inputmode="numeric" min="0" value="245"></div>
+  </div>
+  <details style="margin-top:12px"><summary>إعدادات الأسعار</summary>
+    <div class="row" style="margin-top:10px">
+      <div><label for="fee">توصيل كاش/فيزا (ج)</label><input id="fee" type="number" inputmode="decimal" min="0" value="20"></div>
+      <div><label for="offer">عرض التوصيل (ج)</label><input id="offer" type="number" inputmode="decimal" min="0" value="7"></div>
+    </div>
+  </details>
+</div>
+
+<div class="card">
+  <h2>تفصيل الكسب</h2>
+  <div class="line"><span>أوردرات كاش</span><b id="d_cash">0</b></div>
+  <div class="line"><span>فلوس كاش في جيبك</span><b id="d_cashfee">0 ج</b></div>
+  <div class="line"><span>فلوس الفيزا في الابلكيشن</span><b id="d_visafee">0 ج</b></div>
+  <div class="line"><span>العروض في الابلكيشن</span><b id="d_offers">0 ج</b></div>
+  <div class="line"><span>إجمالي الكسب</span><b id="d_gross">0 ج</b></div>
+  <div class="line"><span>إجمالي المصاريف</span><b id="d_exp">0 ج</b></div>
+</div>
+
+<script>
+const IDS=['total','visa','target','remdays','e_data','e_food','e_once','e_other','expday','tips','tipspent','loan','worked','pocket','fee','offer'];
+const $=i=>document.getElementById(i);
+const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
+const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
+const j=x=>f(x)+' ج';
+const KEY='courier-calc-v1';
+function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid}catch(e){}}
+function autoDays(){const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return last-d.getDate()+1}
+function render(){
+  const total=Math.max(0,n('total')),visa=Math.min(Math.max(0,n('visa')),total),cash=total-visa;
+  const fee=n('fee'),offer=n('offer');
+  const cashFee=cash*fee,visaFee=visa*fee,offers=total*offer,gross=cashFee+visaFee+offers;
+  const exp=n('e_data')+n('e_food')+n('e_once')+n('e_other');
+  const net=gross-exp,repaid=$('repaid').checked,loan=repaid?0:n('loan');
+  const tipsLeft=n('tips')-n('tipspent');
+  const mine=cashFee-exp,inapp=visaFee+offers,expected=mine+loan+tipsLeft;
+  $('tipsleft').textContent=j(tipsLeft);
+  $('tipssub').textContent='أخدت '+f(n('tips'))+' − صرفت '+f(n('tipspent'));
+  $('net').textContent=j(net);
+  $('netsub').textContent='إجمالي '+j(gross)+' − مصاريف '+j(exp);
+  $('mine').textContent=j(mine);
+  $('inapp').textContent=j(inapp);
+  $('inappsub').textContent='فيزا '+f(visaFee)+' + عروض '+f(offers);
+  $('owed').textContent=j(loan);
+  $('owedsub').textContent=repaid?'رجعتها خلاص':'لسه مرجعتهاش';
+  $('expected').textContent=j(expected);
+  $('expectedsub').textContent=(repaid?'ملكك':'ملكك + السلفة')+(n('tips')||n('tipspent')?' + التبس':'');
+  const hasP=$('pocket').value.trim()!=='';
+  $('difftile').hidden=!hasP;
+  if(hasP){const d=n('pocket')-expected;$('diff').textContent=(d>0?'+':'')+j(d);
+    $('diff').style.color=d<0?'var(--rd)':d>0?'var(--gr)':'var(--tx)';
+    $('diffsub').textContent=d===0?'الحساب مظبوط':d<0?'ناقص عن المفروض، راجع مصاريفك':'زيادة عن المفروض، يمكن مصروف ناسيه أو فلوس مش محسوبة'}
+  $('d_cash').textContent=f(cash);$('d_cashfee').textContent=j(cashFee);$('d_visafee').textContent=j(visaFee);
+  $('d_offers').textContent=j(offers);$('d_gross').textContent=j(gross);$('d_exp').textContent=j(exp);
+  // target
+  const target=n('target'),worked=Math.max(1,n('worked'));
+  const rem=$('remdays').value.trim()===''?autoDays():Math.max(0,n('remdays'));
+  const pct=target>0?Math.max(0,net)/target*100:0,remain=Math.max(0,target-net);
+  $('bar').style.width=Math.min(100,pct)+'%';
+  $('pct').textContent=f(pct)+'%';$('remain').textContent=j(remain);$('days').textContent=f(rem);
+  const recurDay=n('expday'),perDay=rem>0?remain/rem:remain;
+  const unit=fee+offer;
+  $('perday').textContent=j(perDay);
+  $('ordday').textContent=unit>0?Math.ceil((perDay+recurDay)/unit):0;
+  // صافي يومي = كسب يومي − مصاريف متكررة يومية (من غير المرة الواحدة)
+  const dailyNet=gross/worked-recurDay;
+  const projection=net+dailyNet*rem;
+  $('proj').textContent=j(projection);
+  const st=$('status');
+  if(net>=target){st.textContent='وصلت التارجت ✓';st.className='pill ok'}
+  else if(projection>=target){st.textContent='ماشي صح 👍';st.className='pill ok'}
+  else if(projection>=target*0.9){st.textContent='قريب، زوّد شوية';st.className='pill warn'}
+  else{st.textContent='محتاج تزوّد الأوردرات';st.className='pill bad'}
+  save();
+}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+load();
+document.addEventListener('input',render);
+document.addEventListener('change',render);
+render();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
