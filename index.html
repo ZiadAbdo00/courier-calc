@@ -19,8 +19,8 @@ h1{font-size:22px;margin:4px 0 14px}
 h2{font-size:15px;color:var(--mu);margin:0 0 10px;font-weight:600}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
 label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
-input[type=number]{width:100%;background:#121216;color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:20px;font-weight:700;font-family:inherit}
-input[type=number]:focus{outline:2px solid #6b7cff;border-color:transparent}
+input[type=number],input[type=text]{width:100%;background:#121216;color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:20px;font-weight:700;font-family:inherit}
+input[type=number]:focus,input[type=text]:focus{outline:2px solid #6b7cff;border-color:transparent}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row+.row{margin-top:10px}
 .hero{background:var(--grbg);border-color:#1f4d31}
@@ -52,6 +52,13 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 .btn.visa{background:var(--am)}
 .btn.ghost{background:#121216;color:var(--mu);border:1px solid var(--line);font-size:15px;font-weight:600;margin-top:10px}
 .btn:disabled{opacity:.4}
+.item{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:16px}
+.item .nm{flex:1;overflow-wrap:anywhere}
+.item b{font-variant-numeric:tabular-nums}
+.item .x{background:none;border:0;color:var(--rd);font-size:22px;padding:0 6px;cursor:pointer}
+.addrow{display:grid;grid-template-columns:1.5fr 1fr auto;gap:8px;align-items:end;margin-top:12px}
+.btn.add{width:auto;padding:12px 16px;font-size:16px}
+.empty{color:var(--mu);font-size:14px;padding:6px 0}
 </style>
 </head>
 <body>
@@ -106,21 +113,20 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <h2>التبس</h2>
   <div class="row">
     <div><label for="tips">إجمالي التبس اللي أخدته</label><input id="tips" type="number" inputmode="numeric" min="0" value="0"></div>
-    <div><label for="tipspent">صرفت منه</label><input id="tipspent" type="number" inputmode="numeric" min="0" value="0"></div>
   </div>
-  <div class="note">التبس فلوس زيادة من الزبون، بتتحسب لوحدها ومش بتتخصم من فلوس الشغل.</div>
+  <div class="note">التبس فلوس زيادة من الزبون. أي مصروف بتسجله بيتخصم من التبس الأول، ولو التبس خلص أو المصروف أكبر منه الباقي بيتخصم من فلوس جيبك.</div>
 </div>
 
 <div class="card">
-  <h2>المصاريف اللي اتدفعت (من فلوس الشغل)</h2>
-  <div class="row">
-    <div><label for="e_data">الباقة (شهرية)</label><input id="e_data" type="number" inputmode="numeric" min="0" value="250"></div>
-    <div><label for="e_once">الهولدر</label><input id="e_once" type="number" inputmode="numeric" min="0" value="200"></div>
+  <h2>المصاريف (الحاجات اللي صرفتها)</h2>
+  <div id="items"></div>
+  <div class="addrow">
+    <div><label for="newname">اسم المصروف</label><input id="newname" type="text" placeholder="مثلًا: غدا"></div>
+    <div><label for="newamt">المبلغ</label><input id="newamt" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+    <button id="addItem" type="button" class="btn add">إضافة</button>
   </div>
-  <div class="row">
-    <div><label for="e_food">الأكل (اتدفع)</label><input id="e_food" type="number" inputmode="numeric" min="0" value="205"></div>
-    <div><label for="e_other">مصاريف تانية</label><input id="e_other" type="number" inputmode="numeric" min="0" value="0"></div>
-  </div>
+  <div class="note" id="spsum"></div>
+  <div style="height:12px"></div>
   <div class="row">
     <div><label for="expday">مصاريف متوقعة يوميًا (للتوقع)</label><input id="expday" type="number" inputmode="numeric" min="0" value="0"></div>
   </div>
@@ -147,39 +153,41 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="line"><span>فلوس الفيزا في الابلكيشن</span><b id="d_visafee">0 ج</b></div>
   <div class="line"><span>العروض في الابلكيشن</span><b id="d_offers">0 ج</b></div>
   <div class="line"><span>إجمالي الكسب</span><b id="d_gross">0 ج</b></div>
-  <div class="line"><span>إجمالي المصاريف</span><b id="d_exp">0 ج</b></div>
+  <div class="line"><span>اتخصم من فلوس الشغل</span><b id="d_exp">0 ج</b></div>
 </div>
 
 <script>
-const IDS=['total','visa','target','remov','e_data','e_food','e_once','e_other','expday','tips','tipspent','loan','workedov','pocket','fee','offer'];
+const IDS=['total','visa','target','remov','expday','tips','loan','workedov','pocket','fee','offer'];
 const $=i=>document.getElementById(i);
 const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
 const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
 const j=x=>f(x)+' ج';
 const KEY='courier-calc-v1';
-let offset=null;const BASE=3;const days=new Set();const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};const markToday=()=>days.add(dkey());
-function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;o._off=offset;o._days=[...days];localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid;if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._days))o._days.forEach(x=>days.add(x))}catch(e){}}
+let offset=null;let items=[{n:'الباقة (شهرية)',a:250},{n:'الهولدر',a:200},{n:'الأكل',a:205}];const BASE=3;const days=new Set();const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};const markToday=()=>days.add(dkey());
+function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;o._off=offset;o._items=items;o._days=[...days];localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid;if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a));if(Array.isArray(o._days))o._days.forEach(x=>days.add(x))}catch(e){}}
 function autoDays(){const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return last-d.getDate()+(days.has(dkey())?0:1)}
 function render(){
   const total=Math.max(0,n('total')),visa=Math.min(Math.max(0,n('visa')),total),cash=total-visa;
   const fee=n('fee'),offer=n('offer');
   const cashFee=cash*fee,visaFee=visa*fee,offers=total*offer,gross=cashFee+visaFee+offers;
-  const exp=n('e_data')+n('e_food')+n('e_once')+n('e_other');
+  renderItems();
+  const spent=items.reduce((a,x)=>a+x.a,0),tipsIn=n('tips'),fromTips=Math.min(tipsIn,spent),exp=spent-fromTips;
+  $('spsum').textContent='إجمالي اللي صرفته '+j(spent)+' ← من التبس '+j(fromTips)+' + من فلوس جيبك '+j(exp);
   const net=gross-exp,repaid=$('repaid').checked,loan=repaid?0:n('loan');
-  const tipsLeft=n('tips')-n('tipspent');
+  const tipsLeft=tipsIn-fromTips;
   const mine=cashFee-exp,inapp=visaFee+offers,expected=mine+loan+tipsLeft;
   $('tipsleft').textContent=j(tipsLeft);
-  $('tipssub').textContent='أخدت '+f(n('tips'))+' − صرفت '+f(n('tipspent'));
+  $('tipssub').textContent='أخدت '+f(tipsIn)+' − اتصرف منه '+f(fromTips);
   $('net').textContent=j(net);
-  $('netsub').textContent='إجمالي '+j(gross)+' − مصاريف '+j(exp);
+  $('netsub').textContent='إجمالي '+j(gross)+' − مصاريف من الشغل '+j(exp);
   $('mine').textContent=j(mine);
   $('inapp').textContent=j(inapp);
   $('inappsub').textContent='فيزا '+f(visaFee)+' + عروض '+f(offers);
   $('owed').textContent=j(loan);
   $('owedsub').textContent=repaid?'رجعتها خلاص':'لسه مرجعتهاش';
   $('expected').textContent=j(expected);
-  $('expectedsub').textContent=(repaid?'ملكك':'ملكك + السلفة')+(n('tips')||n('tipspent')?' + التبس':'');
+  $('expectedsub').textContent=(repaid?'ملكك':'ملكك + السلفة')+(n('tips')?' + التبس':'');
   const hasP=$('pocket').value.trim()!=='';
   if(!hasP)offset=null;else if(offset===null)offset=n('pocket')-expected;
   $('difftile').hidden=!hasP;
@@ -211,6 +219,23 @@ function render(){
 }
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 const hist=[];
+function renderItems(){
+  const box=$('items');box.textContent='';
+  if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent='لسه مفيش مصاريف';box.appendChild(e);return}
+  items.forEach((it,i)=>{
+    const r=document.createElement('div');r.className='item';
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=it.n;
+    const am=document.createElement('b');am.textContent=j(it.a);
+    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','حذف');
+    x.addEventListener('click',()=>{items.splice(i,1);render()});
+    r.append(nm,am,x);box.appendChild(r);
+  });
+}
+function addItem(){
+  const a=parseFloat($('newamt').value);if(!(a>0))return;
+  items.push({n:$('newname').value.trim()||'مصروف',a});
+  $('newname').value='';$('newamt').value='';render();
+}
 function bump(kind){
   markToday();
   $('total').value=n('total')+1;
@@ -226,6 +251,7 @@ function undo(){
 $('addCash').addEventListener('click',()=>bump('cash'));
 $('addVisa').addEventListener('click',()=>bump('visa'));
 $('undo').addEventListener('click',undo);
+$('addItem').addEventListener('click',addItem);
 load();
 if(days.size===0&&n('total')>0)markToday();
 ['total','visa'].forEach(i=>$(i).addEventListener('input',markToday));
