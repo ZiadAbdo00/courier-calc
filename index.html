@@ -89,7 +89,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <h2>التارجت آخر الشهر</h2>
   <div class="row">
     <div><label for="target">التارجت (صافي)</label><input id="target" type="number" inputmode="numeric" min="0" value="5500"></div>
-    <div><label for="remdays">أيام الشغل الباقية</label><input id="remdays" type="number" inputmode="numeric" min="0" placeholder="تلقائي"></div>
+    <div><label for="remov">أيام الشغل الباقية (تلقائي)</label><input id="remov" type="number" inputmode="numeric" min="0" placeholder="تلقائي"></div>
   </div>
   <div class="bar"><i id="bar"></i></div>
   <div class="line"><span>وصلت لـ</span><b id="pct">0%</b></div>
@@ -126,7 +126,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   </div>
   <div class="row">
     <div><label for="loan">السلفة من صاحبك</label><input id="loan" type="number" inputmode="numeric" min="0" value="300"></div>
-    <div><label for="worked">أيام الشغل اللي فاتت</label><input id="worked" type="number" inputmode="numeric" min="1" value="3"></div>
+    <div><label for="workedov">أيام الشغل اللي فاتت (تلقائي)</label><input id="workedov" type="number" inputmode="numeric" min="1" placeholder="تلقائي"></div>
   </div>
   <label class="chk"><input id="repaid" type="checkbox"> رجعت السلفة لصاحبي</label>
   <div class="row" style="margin-top:12px">
@@ -151,16 +151,16 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 </div>
 
 <script>
-const IDS=['total','visa','target','remdays','e_data','e_food','e_once','e_other','expday','tips','tipspent','loan','worked','pocket','fee','offer'];
+const IDS=['total','visa','target','remov','e_data','e_food','e_once','e_other','expday','tips','tipspent','loan','workedov','pocket','fee','offer'];
 const $=i=>document.getElementById(i);
 const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
 const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
 const j=x=>f(x)+' ج';
 const KEY='courier-calc-v1';
-let offset=null;
-function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;o._off=offset;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid;if(typeof o._off==='number')offset=o._off}catch(e){}}
-function autoDays(){const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return last-d.getDate()+1}
+let offset=null;const BASE=3;const days=new Set();const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};const markToday=()=>days.add(dkey());
+function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;o._off=offset;o._days=[...days];localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid;if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._days))o._days.forEach(x=>days.add(x))}catch(e){}}
+function autoDays(){const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return last-d.getDate()+(days.has(dkey())?0:1)}
 function render(){
   const total=Math.max(0,n('total')),visa=Math.min(Math.max(0,n('visa')),total),cash=total-visa;
   const fee=n('fee'),offer=n('offer');
@@ -188,8 +188,9 @@ function render(){
   $('d_cash').textContent=f(cash);$('d_cashfee').textContent=j(cashFee);$('d_visafee').textContent=j(visaFee);
   $('d_offers').textContent=j(offers);$('d_gross').textContent=j(gross);$('d_exp').textContent=j(exp);
   // target
-  const target=n('target'),worked=Math.max(1,n('worked'));
-  const rem=$('remdays').value.trim()===''?autoDays():Math.max(0,n('remdays'));
+  const workedAuto=BASE+days.size;$('workedov').placeholder='تلقائي: '+workedAuto;$('remov').placeholder='تلقائي: '+autoDays();
+  const target=n('target'),worked=Math.max(1,$('workedov').value.trim()===''?workedAuto:n('workedov'));
+  const rem=$('remov').value.trim()===''?autoDays():Math.max(0,n('remov'));
   const pct=target>0?Math.max(0,net)/target*100:0,remain=Math.max(0,target-net);
   $('bar').style.width=Math.min(100,pct)+'%';
   $('pct').textContent=f(pct)+'%';$('remain').textContent=j(remain);$('days').textContent=f(rem);
@@ -211,6 +212,7 @@ function render(){
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 const hist=[];
 function bump(kind){
+  markToday();
   $('total').value=n('total')+1;
   if(kind==='visa')$('visa').value=n('visa')+1;
   hist.push(kind);$('undo').disabled=false;render();
@@ -225,6 +227,8 @@ $('addCash').addEventListener('click',()=>bump('cash'));
 $('addVisa').addEventListener('click',()=>bump('visa'));
 $('undo').addEventListener('click',undo);
 load();
+if(days.size===0&&n('total')>0)markToday();
+['total','visa'].forEach(i=>$(i).addEventListener('input',markToday));
 $('pocket').addEventListener('input',()=>{offset=null});
 document.addEventListener('input',render);
 document.addEventListener('change',render);
