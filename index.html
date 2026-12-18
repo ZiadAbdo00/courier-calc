@@ -82,7 +82,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="tile rd"><div class="k">عليك لصاحبك</div><div class="v" id="owed">0</div><div class="s" id="owedsub"></div></div>
   <div class="tile"><div class="k">المفروض في جيبك</div><div class="v" id="expected">0</div><div class="s" id="expectedsub"></div></div>
   <div class="tile full"><div class="k">💰 التبس معاك (صرّفه براحتك)</div><div class="v" id="tipsleft" style="color:var(--gr)">0</div><div class="s" id="tipssub">مش داخل في فلوس الشغل ولا التارجت</div></div>
-  <div class="tile full" id="difftile" hidden><div class="k">الفرق عن اللي عدّيته</div><div class="v" id="diff">0</div><div class="s" id="diffsub"></div></div>
+  <div class="tile full" id="difftile" hidden><div class="k">💵 معاك في جيبك دلوقتي (بيزيد لوحده)</div><div class="v" id="diff">0</div><div class="s" id="diffsub"></div></div>
 </div>
 
 <div class="card">
@@ -130,7 +130,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   </div>
   <label class="chk"><input id="repaid" type="checkbox"> رجعت السلفة لصاحبي</label>
   <div class="row" style="margin-top:12px">
-    <div><label for="pocket">عدّيت في جيبي (اختياري)</label><input id="pocket" type="number" inputmode="numeric" min="0" value="245"></div>
+    <div><label for="pocket">آخر عدّ لجيبي (اختياري)</label><input id="pocket" type="number" inputmode="numeric" min="0" value="245"></div>
   </div>
   <details style="margin-top:12px"><summary>إعدادات الأسعار</summary>
     <div class="row" style="margin-top:10px">
@@ -157,8 +157,9 @@ const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
 const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
 const j=x=>f(x)+' ج';
 const KEY='courier-calc-v1';
-function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid}catch(e){}}
+let offset=null;
+function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;o._off=offset;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid;if(typeof o._off==='number')offset=o._off}catch(e){}}
 function autoDays(){const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return last-d.getDate()+1}
 function render(){
   const total=Math.max(0,n('total')),visa=Math.min(Math.max(0,n('visa')),total),cash=total-visa;
@@ -180,10 +181,10 @@ function render(){
   $('expected').textContent=j(expected);
   $('expectedsub').textContent=(repaid?'ملكك':'ملكك + السلفة')+(n('tips')||n('tipspent')?' + التبس':'');
   const hasP=$('pocket').value.trim()!=='';
+  if(!hasP)offset=null;else if(offset===null)offset=n('pocket')-expected;
   $('difftile').hidden=!hasP;
-  if(hasP){const d=n('pocket')-expected;$('diff').textContent=(d>0?'+':'')+j(d);
-    $('diff').style.color=d<0?'var(--rd)':d>0?'var(--gr)':'var(--tx)';
-    $('diffsub').textContent=d===0?'الحساب مظبوط':d<0?'ناقص عن المفروض، راجع مصاريفك':'زيادة عن المفروض، يمكن مصروف ناسيه أو فلوس مش محسوبة'}
+  if(hasP){const est=expected+offset;$('diff').textContent=j(est);
+    $('diffsub').textContent=offset===0?'مظبوط مع آخر عدّ':'فرق آخر عدّ عن المفروض: '+(offset>0?'+':'')+f(offset)+' ج'+(offset<0?' (ناقص، راجع مصاريفك)':' (زيادة، يمكن مصروف ناسيه)')}
   $('d_cash').textContent=f(cash);$('d_cashfee').textContent=j(cashFee);$('d_visafee').textContent=j(visaFee);
   $('d_offers').textContent=j(offers);$('d_gross').textContent=j(gross);$('d_exp').textContent=j(exp);
   // target
@@ -224,6 +225,7 @@ $('addCash').addEventListener('click',()=>bump('cash'));
 $('addVisa').addEventListener('click',()=>bump('visa'));
 $('undo').addEventListener('click',undo);
 load();
+$('pocket').addEventListener('input',()=>{offset=null});
 document.addEventListener('input',render);
 document.addEventListener('change',render);
 render();
