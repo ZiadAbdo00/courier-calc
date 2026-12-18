@@ -47,6 +47,11 @@ input[type=number]:focus{outline:2px solid #6b7cff;border-color:transparent}
 .chk input{width:22px;height:22px}
 details summary{cursor:pointer;color:var(--mu);font-size:14px}
 .note{font-size:12px;color:var(--mu);margin-top:8px}
+.btn{width:100%;border:0;border-radius:14px;padding:14px 8px;font-size:18px;font-weight:800;font-family:inherit;color:#0f0f12;background:var(--gr);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.97)}
+.btn.visa{background:var(--am)}
+.btn.ghost{background:#121216;color:var(--mu);border:1px solid var(--line);font-size:15px;font-weight:600;margin-top:10px}
+.btn:disabled{opacity:.4}
 </style>
 </head>
 <body>
@@ -57,7 +62,12 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
     <div><label for="total">إجمالي الأوردرات</label><input id="total" type="number" inputmode="numeric" min="0" value="46"></div>
     <div><label for="visa">منهم فيزا</label><input id="visa" type="number" inputmode="numeric" min="0" value="16"></div>
   </div>
-  <div class="note">أرقام أول 3 أيام (15 و16 و17 ديسمبر) متعبية كمثال، غيّرها بأرقامك.</div>
+  <div class="row" style="margin-top:10px">
+    <button id="addCash" type="button" class="btn">+1 كاش</button>
+    <button id="addVisa" type="button" class="btn visa">+1 فيزا</button>
+  </div>
+  <button id="undo" type="button" class="btn ghost" disabled>↩ تراجع عن آخر أوردر</button>
+  <div class="note">الزرار بيزوّد الإجمالي تلقائي، وزرار الفيزا بيزوّد الفيزا كمان.</div>
 </div>
 
 <div class="card hero">
@@ -198,6 +208,21 @@ function render(){
   save();
 }
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+const hist=[];
+function bump(kind){
+  $('total').value=n('total')+1;
+  if(kind==='visa')$('visa').value=n('visa')+1;
+  hist.push(kind);$('undo').disabled=false;render();
+}
+function undo(){
+  const kind=hist.pop();if(!kind)return;
+  $('total').value=Math.max(0,n('total')-1);
+  if(kind==='visa')$('visa').value=Math.max(0,n('visa')-1);
+  $('undo').disabled=hist.length===0;render();
+}
+$('addCash').addEventListener('click',()=>bump('cash'));
+$('addVisa').addEventListener('click',()=>bump('visa'));
+$('undo').addEventListener('click',undo);
 load();
 document.addEventListener('input',render);
 document.addEventListener('change',render);
