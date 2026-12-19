@@ -60,6 +60,9 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 .chips{display:flex;gap:8px;margin-top:8px}
 .chip{flex:1;padding:11px 4px;border-radius:12px;border:1px solid #1f4d31;background:var(--grbg);color:var(--gr);font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .chip:active{transform:scale(.96)}
+.daybar{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.day{flex:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:#121216;color:var(--mu);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.day.on{background:var(--grbg);color:var(--gr);border-color:#1f4d31}
 .btn.add{width:auto;padding:12px 16px;font-size:16px}
 .empty{color:var(--mu);font-size:14px;padding:6px 0}
 </style>
@@ -68,9 +71,10 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 <h1>حاسبة الدليفري 🛵</h1>
 
 <div class="card">
+  <div class="daybar" id="daybar"></div>
   <div class="row">
-    <div><label for="total">إجمالي الأوردرات</label><input id="total" type="number" inputmode="numeric" min="0" value="46"></div>
-    <div><label for="visa">منهم فيزا</label><input id="visa" type="number" inputmode="numeric" min="0" value="16"></div>
+    <div><label for="total">أوردرات اليوم</label><input id="total" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+    <div><label for="visa">منهم فيزا</label><input id="visa" type="number" inputmode="numeric" min="0" placeholder="0"></div>
   </div>
   <div class="row" style="margin-top:10px">
     <button id="addCash" type="button" class="btn">+1 كاش</button>
@@ -88,7 +92,8 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
     <div><label for="newtip">مبلغ تاني</label><input id="newtip" type="number" inputmode="decimal" min="0" placeholder="مثلًا 12"></div>
     <button id="addTip" type="button" class="btn add">+ تبس</button>
   </div>
-  <div class="note">الزرار بيزوّد الإجمالي تلقائي، وزرار الفيزا بيزوّد الفيزا كمان.</div>
+  <div class="note" id="allsum"></div>
+  <div class="note">الأرقام بتتسجل على اليوم المختار فوق، والأيام اللي عدّت محفوظة لوحدها. زرار الفيزا بيزوّد الفيزا كمان.</div>
 </div>
 
 <div class="card hero">
@@ -150,13 +155,13 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   </div>
   <label class="chk"><input id="repaid" type="checkbox"> رجعت السلفة لصاحبي</label>
   <div class="row" style="margin-top:12px">
-    <div><label for="pocket">آخر عدّ لجيبي (اختياري)</label><input id="pocket" type="number" inputmode="numeric" min="0" value="245"></div>
+    <div><label for="pocket">آخر عدّ لجيبي (اختياري)</label><input id="pocket" type="number" inputmode="numeric" min="0" placeholder="اختياري"></div>
   </div>
   <div class="row" style="margin-top:12px">
-    <div><label for="noOffer">أوردرات كاش دفع فيها 27 (من غير عرض)</label><input id="noOffer" type="number" inputmode="numeric" min="0" value="0"></div>
+    <div><label for="noOffer">أوردرات كاش دفع فيها 27 (من غير عرض) · لليوم المختار</label><input id="noOffer" type="number" inputmode="numeric" min="0" value="0"></div>
   </div>
   <div class="row" style="margin-top:10px">
-    <div><label for="cashAdj">تعديل الكاش (±ج)</label><input id="cashAdj" type="number" inputmode="decimal" placeholder="مثلًا -15"></div>
+    <div><label for="cashAdj">تعديل الكاش (±ج) · لليوم المختار</label><input id="cashAdj" type="number" inputmode="decimal" placeholder="مثلًا -15"></div>
   </div>
   <div class="note">لو أوردر كاش دفع توصيل مختلف عن 20 أو 27 (مثلًا 5)، اكتب الفرق هنا. ممكن تقارن بخانة "كاش" في تقرير أوردراتي.</div>
   <details style="margin-top:12px"><summary>إعدادات الأسعار</summary>
@@ -178,21 +183,52 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 </div>
 
 <script>
-const IDS=['total','visa','target','remov','expday','tips','loan','workedov','pocket','fee','offer','noOffer','cashAdj'];
+const IDS=['target','remov','expday','tips','loan','workedov','pocket','fee','offer'];
 const $=i=>document.getElementById(i);
 const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
 const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
 const j=x=>f(x)+' ج';
 const KEY='courier-calc-v1';
-let offset=null;let items=[{n:'الباقة (شهرية)',a:250},{n:'الهولدر',a:200},{n:'الأكل',a:205}];const BASE=3;const days=new Set();const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};const markToday=()=>days.add(dkey());
-function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;o._off=offset;o._items=items;o._days=[...days];localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid;if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a));if(Array.isArray(o._days))o._days.forEach(x=>days.add(x))}catch(e){}}
-function autoDays(){const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return last-d.getDate()+(days.has(dkey())?0:1)}
+let offset=null;let items=[{n:'الباقة (شهرية)',a:250},{n:'الهولدر',a:200},{n:'الأكل',a:205}];let log={};const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0});
+function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;o._off=offset;o._items=items;o._log=log;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid;if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a));if(o._log&&typeof o._log==='object')log=o._log;else migrate(o)}catch(e){}}
+function migrate(o){
+  // أيام اتسجلت قبل ما الحاسبة تحفظ كل يوم لوحده
+  const past={'2026-12-15':[19,6],'2026-12-16':[15,5],'2026-12-17':[12,5],'2026-12-18':[16,4]};
+  for(const k in past)log[k]={t:past[k][0],v:past[k][1],n:0,a:0};
+  const oldT=parseFloat(o.total)||0;
+  if(oldT>62){
+    const ds=Array.isArray(o._days)&&o._days.length?o._days[o._days.length-1]:dkey();
+    log[ds]={t:oldT-62,v:Math.max(0,(parseFloat(o.visa)||0)-20),n:parseFloat(o.noOffer)||0,a:parseFloat(o.cashAdj)||0};
+  }
+}
+function writeDay(){const d=day(sel);d.t=n('total');d.v=n('visa');d.n=n('noOffer');d.a=n('cashAdj')}
+function showDay(){
+  const d=day(sel);
+  $('total').value=d.t||'';$('visa').value=d.v||'';$('noOffer').value=d.n||'';$('cashAdj').value=d.a||'';
+}
+function dayLabel(k){const p=k.split('-');return p[2]+'/'+p[1]+(k===dkey()?' · النهارده':'')}
+function renderDays(){
+  const box=$('daybar');box.textContent='';
+  const keys=Object.keys(log);if(!keys.includes(dkey()))keys.push(dkey());
+  keys.sort((a,b)=>{const x=a.split('-').map(Number),y=b.split('-').map(Number);return (x[0]-y[0])||(x[1]-y[1])||(x[2]-y[2])});
+  keys.forEach(k=>{
+    const b=document.createElement('button');b.type='button';b.className='day'+(k===sel?' on':'');
+    b.textContent=dayLabel(k);
+    b.addEventListener('click',()=>{writeDay();sel=k;hist.length=0;$('undo').disabled=true;showDay();render()});
+    box.appendChild(b);
+  });
+}
+function autoDays(){const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();const t=log[dkey()];return last-d.getDate()+(t&&t.t>0?0:1)}
 function render(){
-  const total=Math.max(0,n('total')),visa=Math.min(Math.max(0,n('visa')),total),cash=total-visa;
+  writeDay();renderDays();
+  let total=0,visa=0,no=0,adj=0,workedDays=0;
+  for(const k in log){const d=log[k],t=Math.max(0,d.t||0),v=Math.min(Math.max(0,d.v||0),t);
+    total+=t;visa+=v;no+=Math.min(Math.max(0,d.n||0),t-v);adj+=d.a||0;if(t>0)workedDays++}
+  const cash=total-visa;
   const fee=n('fee'),offer=n('offer');
-  const no=Math.min(Math.max(0,n('noOffer')),cash);
-  const adj=n('cashAdj');
+  const sd=day(sel);
+  $('allsum').textContent='إجمالي كل الأيام: '+f(total)+' أوردر (فيزا '+f(visa)+') · اليوم المختار: '+f(sd.t)+' أوردر';
   const cashFee=cash*fee+no*offer+adj,visaFee=visa*fee,offers=(total-no)*offer-adj,gross=cashFee+visaFee+offers;
   renderItems();
   const spent=items.reduce((a,x)=>a+x.a,0),tipsIn=n('tips'),fromTips=Math.min(tipsIn,spent),exp=spent-fromTips;
@@ -219,7 +255,7 @@ function render(){
   $('d_cash').textContent=f(cash);$('d_cashfee').textContent=j(cashFee);$('d_visafee').textContent=j(visaFee);
   $('d_offers').textContent=j(offers);$('d_gross').textContent=j(gross);$('d_exp').textContent=j(exp);
   // target
-  const workedAuto=BASE+days.size;$('workedov').placeholder='تلقائي: '+workedAuto;$('remov').placeholder='تلقائي: '+autoDays();
+  const workedAuto=Math.max(1,workedDays);$('workedov').placeholder='تلقائي: '+workedAuto;$('remov').placeholder='تلقائي: '+autoDays();
   const target=n('target'),worked=Math.max(1,$('workedov').value.trim()===''?workedAuto:n('workedov'));
   const rem=$('remov').value.trim()===''?autoDays():Math.max(0,n('remov'));
   const pct=target>0?Math.max(0,net)/target*100:0,remain=Math.max(0,target-net);
@@ -264,7 +300,6 @@ function addTips(v){
   $('tips').value=n('tips')+v;render();
 }
 function bump(kind){
-  markToday();
   $('total').value=n('total')+1;
   if(kind==='visa')$('visa').value=n('visa')+1;
   if(kind==='cash27')$('noOffer').value=n('noOffer')+1;
@@ -285,8 +320,8 @@ $('addItem').addEventListener('click',addItem);
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>addTips(parseFloat(b.dataset.tip))));
 $('addTip').addEventListener('click',()=>{addTips(parseFloat($('newtip').value));$('newtip').value=''});
 load();
-if(days.size===0&&n('total')>0)markToday();
-['total','visa'].forEach(i=>$(i).addEventListener('input',markToday));
+if(!Object.keys(log).length)migrate({});
+sel=dkey();day(sel);showDay();
 $('pocket').addEventListener('input',()=>{offset=null});
 document.addEventListener('input',render);
 document.addEventListener('change',render);
