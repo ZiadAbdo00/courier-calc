@@ -63,6 +63,9 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 .daybar{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
 .day{flex:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:#121216;color:var(--mu);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .day.on{background:var(--grbg);color:var(--gr);border-color:#1f4d31}
+.taskbox{margin-top:10px;border:1px dashed #5a4718;background:var(--ambg);border-radius:14px;padding:10px;color:var(--am);font-size:14px}
+.taskbox .row{margin-top:8px}
+.taskbox .btn{padding:10px 6px;font-size:15px}
 .btn.add{width:auto;padding:12px 16px;font-size:16px}
 .empty{color:var(--mu);font-size:14px;padding:6px 0}
 </style>
@@ -81,6 +84,14 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
     <button id="addVisa" type="button" class="btn visa">+1 فيزا</button>
   </div>
   <button id="addCash27" type="button" class="btn ghost" style="color:var(--gr)">+1 كاش دفع 27 كلهم (من غير عرض)</button>
+  <button id="addTask" type="button" class="btn ghost" style="color:var(--am)">+1 تاسك قيد المراجعة (مش محسوب لسه)</button>
+  <div id="taskbox" class="taskbox" hidden>
+    <div id="tasktxt"></div>
+    <div class="row">
+      <button id="taskOk" type="button" class="btn">اتقبل ✓ (+27 في الابلكيشن)</button>
+      <button id="taskNo" type="button" class="btn ghost" style="margin-top:0">اترفض ✕</button>
+    </div>
+  </div>
   <button id="undo" type="button" class="btn ghost" disabled>↩ تراجع عن آخر أوردر</button>
   <div style="margin-top:14px;font-size:13px;color:var(--mu)">💰 جالك تبس؟</div>
   <div class="chips">
@@ -189,7 +200,7 @@ const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
 const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
 const j=x=>f(x)+' ج';
 const KEY='courier-calc-v1';
-let offset=null;let items=[{n:'الباقة (شهرية)',a:250},{n:'الهولدر',a:200},{n:'الأكل',a:205}];let log={};const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0});
+let offset=null;let items=[{n:'الباقة (شهرية)',a:250},{n:'الهولدر',a:200},{n:'الأكل',a:205}];let log={};const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0,p:0});
 function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;o._off=offset;o._items=items;o._log=log;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid;if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a));if(o._log&&typeof o._log==='object')log=o._log;else migrate(o)}catch(e){}}
 function migrate(o){
@@ -222,13 +233,14 @@ function renderDays(){
 function autoDays(){const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();const t=log[dkey()];return last-d.getDate()+(t&&t.t>0?0:1)}
 function render(){
   writeDay();renderDays();
-  let total=0,visa=0,no=0,adj=0,workedDays=0;
+  let total=0,visa=0,no=0,adj=0,workedDays=0,pend=0;
   for(const k in log){const d=log[k],t=Math.max(0,d.t||0),v=Math.min(Math.max(0,d.v||0),t);
-    total+=t;visa+=v;no+=Math.min(Math.max(0,d.n||0),t-v);adj+=d.a||0;if(t>0)workedDays++}
+    total+=t;visa+=v;no+=Math.min(Math.max(0,d.n||0),t-v);adj+=d.a||0;pend+=d.p||0;if(t>0)workedDays++}
   const cash=total-visa;
   const fee=n('fee'),offer=n('offer');
   const sd=day(sel);
-  $('allsum').textContent='إجمالي كل الأيام: '+f(total)+' أوردر (فيزا '+f(visa)+') · اليوم المختار: '+f(sd.t)+' أوردر';
+  $('allsum').textContent='إجمالي كل الأيام: '+f(total)+' أوردر (فيزا '+f(visa)+') · اليوم المختار: '+f(sd.t)+' أوردر'+(pend?' · تاسك قيد المراجعة: '+f(pend):'');
+  $('taskbox').hidden=!(sd.p>0);$('tasktxt').textContent='⏳ تاسك قيد المراجعة في اليوم ده: '+f(sd.p||0)+' (27 ج لكل واحد، مش محسوبين في الربح لحد ما تأكدهم)';
   const cashFee=cash*fee+no*offer+adj,visaFee=visa*fee,offers=(total-no)*offer-adj,gross=cashFee+visaFee+offers;
   renderItems();
   const spent=items.reduce((a,x)=>a+x.a,0),tipsIn=n('tips'),fromTips=Math.min(tipsIn,spent),exp=spent-fromTips;
@@ -242,7 +254,7 @@ function render(){
   $('netsub').textContent='إجمالي '+j(gross)+' − مصاريف من الشغل '+j(exp);
   $('mine').textContent=j(mine);
   $('inapp').textContent=j(inapp);
-  $('inappsub').textContent='فيزا '+f(visaFee)+' + عروض '+f(offers);
+  $('inappsub').textContent='فيزا '+f(visaFee)+' + عروض '+f(offers)+(pend?' · +'+f(pend*(fee+offer))+' مستني مراجعة':'');
   $('owed').textContent=j(loan);
   $('owedsub').textContent=repaid?'رجعتها خلاص':'لسه مرجعتهاش';
   $('expected').textContent=j(expected);
@@ -299,6 +311,9 @@ function addTips(v){
   if(!(v>0))return;
   $('tips').value=n('tips')+v;render();
 }
+function addTask(){day(sel).p=(day(sel).p||0)+1;hist.push('task');$('undo').disabled=false;render()}
+function taskOk(){const d=day(sel);if(!(d.p>0))return;d.p--;$('total').value=n('total')+1;$('visa').value=n('visa')+1;render()}
+function taskNo(){const d=day(sel);if(!(d.p>0))return;d.p--;render()}
 function bump(kind){
   $('total').value=n('total')+1;
   if(kind==='visa')$('visa').value=n('visa')+1;
@@ -307,6 +322,7 @@ function bump(kind){
 }
 function undo(){
   const kind=hist.pop();if(!kind)return;
+  if(kind==='task'){const d=day(sel);d.p=Math.max(0,(d.p||0)-1);$('undo').disabled=hist.length===0;render();return}
   $('total').value=Math.max(0,n('total')-1);
   if(kind==='visa')$('visa').value=Math.max(0,n('visa')-1);
   if(kind==='cash27')$('noOffer').value=Math.max(0,n('noOffer')-1);
@@ -316,6 +332,9 @@ $('addCash').addEventListener('click',()=>bump('cash'));
 $('addVisa').addEventListener('click',()=>bump('visa'));
 $('addCash27').addEventListener('click',()=>bump('cash27'));
 $('undo').addEventListener('click',undo);
+$('addTask').addEventListener('click',addTask);
+$('taskOk').addEventListener('click',taskOk);
+$('taskNo').addEventListener('click',taskNo);
 $('addItem').addEventListener('click',addItem);
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>addTips(parseFloat(b.dataset.tip))));
 $('addTip').addEventListener('click',()=>{addTips(parseFloat($('newtip').value));$('newtip').value=''});
