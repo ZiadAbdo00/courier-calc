@@ -76,6 +76,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
     <button id="addCash" type="button" class="btn">+1 كاش</button>
     <button id="addVisa" type="button" class="btn visa">+1 فيزا</button>
   </div>
+  <button id="addCash27" type="button" class="btn ghost" style="color:var(--gr)">+1 كاش دفع 27 كلهم (من غير عرض)</button>
   <button id="undo" type="button" class="btn ghost" disabled>↩ تراجع عن آخر أوردر</button>
   <div style="margin-top:14px;font-size:13px;color:var(--mu)">💰 جالك تبس؟</div>
   <div class="chips">
@@ -151,6 +152,9 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="row" style="margin-top:12px">
     <div><label for="pocket">آخر عدّ لجيبي (اختياري)</label><input id="pocket" type="number" inputmode="numeric" min="0" value="245"></div>
   </div>
+  <div class="row" style="margin-top:12px">
+    <div><label for="noOffer">أوردرات كاش دفع فيها 27 (من غير عرض)</label><input id="noOffer" type="number" inputmode="numeric" min="0" value="0"></div>
+  </div>
   <details style="margin-top:12px"><summary>إعدادات الأسعار</summary>
     <div class="row" style="margin-top:10px">
       <div><label for="fee">توصيل كاش/فيزا (ج)</label><input id="fee" type="number" inputmode="decimal" min="0" value="20"></div>
@@ -170,7 +174,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 </div>
 
 <script>
-const IDS=['total','visa','target','remov','expday','tips','loan','workedov','pocket','fee','offer'];
+const IDS=['total','visa','target','remov','expday','tips','loan','workedov','pocket','fee','offer','noOffer'];
 const $=i=>document.getElementById(i);
 const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
 const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
@@ -183,7 +187,8 @@ function autoDays(){const d=new Date(),last=new Date(d.getFullYear(),d.getMonth(
 function render(){
   const total=Math.max(0,n('total')),visa=Math.min(Math.max(0,n('visa')),total),cash=total-visa;
   const fee=n('fee'),offer=n('offer');
-  const cashFee=cash*fee,visaFee=visa*fee,offers=total*offer,gross=cashFee+visaFee+offers;
+  const no=Math.min(Math.max(0,n('noOffer')),cash);
+  const cashFee=cash*fee+no*offer,visaFee=visa*fee,offers=(total-no)*offer,gross=cashFee+visaFee+offers;
   renderItems();
   const spent=items.reduce((a,x)=>a+x.a,0),tipsIn=n('tips'),fromTips=Math.min(tipsIn,spent),exp=spent-fromTips;
   $('spsum').textContent='إجمالي اللي صرفته '+j(spent)+' ← من التبس '+j(fromTips)+' + من فلوس جيبك '+j(exp);
@@ -257,16 +262,19 @@ function bump(kind){
   markToday();
   $('total').value=n('total')+1;
   if(kind==='visa')$('visa').value=n('visa')+1;
+  if(kind==='cash27')$('noOffer').value=n('noOffer')+1;
   hist.push(kind);$('undo').disabled=false;render();
 }
 function undo(){
   const kind=hist.pop();if(!kind)return;
   $('total').value=Math.max(0,n('total')-1);
   if(kind==='visa')$('visa').value=Math.max(0,n('visa')-1);
+  if(kind==='cash27')$('noOffer').value=Math.max(0,n('noOffer')-1);
   $('undo').disabled=hist.length===0;render();
 }
 $('addCash').addEventListener('click',()=>bump('cash'));
 $('addVisa').addEventListener('click',()=>bump('visa'));
+$('addCash27').addEventListener('click',()=>bump('cash27'));
 $('undo').addEventListener('click',undo);
 $('addItem').addEventListener('click',addItem);
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>addTips(parseFloat(b.dataset.tip))));
