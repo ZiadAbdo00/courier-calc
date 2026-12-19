@@ -155,6 +155,10 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="row" style="margin-top:12px">
     <div><label for="noOffer">أوردرات كاش دفع فيها 27 (من غير عرض)</label><input id="noOffer" type="number" inputmode="numeric" min="0" value="0"></div>
   </div>
+  <div class="row" style="margin-top:10px">
+    <div><label for="cashAdj">تعديل الكاش (±ج)</label><input id="cashAdj" type="number" inputmode="decimal" placeholder="مثلًا -15"></div>
+  </div>
+  <div class="note">لو أوردر كاش دفع توصيل مختلف عن 20 أو 27 (مثلًا 5)، اكتب الفرق هنا. ممكن تقارن بخانة "كاش" في تقرير أوردراتي.</div>
   <details style="margin-top:12px"><summary>إعدادات الأسعار</summary>
     <div class="row" style="margin-top:10px">
       <div><label for="fee">توصيل كاش/فيزا (ج)</label><input id="fee" type="number" inputmode="decimal" min="0" value="20"></div>
@@ -174,7 +178,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 </div>
 
 <script>
-const IDS=['total','visa','target','remov','expday','tips','loan','workedov','pocket','fee','offer','noOffer'];
+const IDS=['total','visa','target','remov','expday','tips','loan','workedov','pocket','fee','offer','noOffer','cashAdj'];
 const $=i=>document.getElementById(i);
 const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
 const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
@@ -188,7 +192,8 @@ function render(){
   const total=Math.max(0,n('total')),visa=Math.min(Math.max(0,n('visa')),total),cash=total-visa;
   const fee=n('fee'),offer=n('offer');
   const no=Math.min(Math.max(0,n('noOffer')),cash);
-  const cashFee=cash*fee+no*offer,visaFee=visa*fee,offers=(total-no)*offer,gross=cashFee+visaFee+offers;
+  const adj=n('cashAdj');
+  const cashFee=cash*fee+no*offer+adj,visaFee=visa*fee,offers=(total-no)*offer-adj,gross=cashFee+visaFee+offers;
   renderItems();
   const spent=items.reduce((a,x)=>a+x.a,0),tipsIn=n('tips'),fromTips=Math.min(tipsIn,spent),exp=spent-fromTips;
   $('spsum').textContent='إجمالي اللي صرفته '+j(spent)+' ← من التبس '+j(fromTips)+' + من فلوس جيبك '+j(exp);
