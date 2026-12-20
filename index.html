@@ -341,6 +341,11 @@ $('addTip').addEventListener('click',()=>{addTips(parseFloat($('newtip').value))
 load();
 if(!Object.keys(log).length)migrate({});
 sel=dkey();day(sel);showDay();
+let curKey=dkey();
+function rollDay(){const k=dkey();if(k===curKey)return;const wasToday=(sel===curKey);curKey=k;if(wasToday){writeDay();sel=k;hist.length=0;$('undo').disabled=true;day(sel);showDay()}render()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollDay()});
+window.addEventListener('focus',rollDay);
+setInterval(rollDay,60000);
 $('pocket').addEventListener('input',()=>{offset=null});
 document.addEventListener('input',render);
 document.addEventListener('change',render);
