@@ -340,6 +340,7 @@ document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>add
 $('addTip').addEventListener('click',()=>{addTips(parseFloat($('newtip').value));$('newtip').value=''});
 load();
 if(!Object.keys(log).length)migrate({});
+try{if(!localStorage.getItem('courier-fix1')){const a=log['2026-12-20'],b=log['2026-12-19'];if(a&&b&&a.t>0&&a.t===b.t&&a.v===b.v){a.t=0;a.v=0;a.n=0;a.a=0;a.p=0}localStorage.setItem('courier-fix1','1')}}catch(e){}
 sel=dkey();day(sel);showDay();
 let curKey=dkey();
 function rollDay(){const k=dkey();if(k===curKey)return;const wasToday=(sel===curKey);curKey=k;if(wasToday){writeDay();sel=k;hist.length=0;$('undo').disabled=true;day(sel);showDay()}render()}
