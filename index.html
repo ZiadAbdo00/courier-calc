@@ -76,8 +76,8 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 <div class="card">
   <div class="daybar" id="daybar"></div>
   <div class="row">
-    <div><label for="total">أوردرات اليوم</label><input id="total" type="number" inputmode="numeric" min="0" placeholder="0"></div>
-    <div><label for="visa">منهم فيزا</label><input id="visa" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+    <div><label for="total">أوردرات اليوم</label><input autocomplete="off" id="total" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+    <div><label for="visa">منهم فيزا</label><input autocomplete="off" id="visa" type="number" inputmode="numeric" min="0" placeholder="0"></div>
   </div>
   <div class="row" style="margin-top:10px">
     <button id="addCash" type="button" class="btn">+1 كاش</button>
@@ -100,7 +100,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
     <button type="button" class="chip" data-tip="20">+20</button>
   </div>
   <div class="addrow" style="grid-template-columns:1fr auto">
-    <div><label for="newtip">مبلغ تاني</label><input id="newtip" type="number" inputmode="decimal" min="0" placeholder="مثلًا 12"></div>
+    <div><label for="newtip">مبلغ تاني</label><input autocomplete="off" id="newtip" type="number" inputmode="decimal" min="0" placeholder="مثلًا 12"></div>
     <button id="addTip" type="button" class="btn add">+ تبس</button>
   </div>
   <div class="note" id="allsum"></div>
@@ -125,8 +125,8 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 <div class="card">
   <h2>التارجت آخر الشهر</h2>
   <div class="row">
-    <div><label for="target">التارجت (صافي)</label><input id="target" type="number" inputmode="numeric" min="0" value="5500"></div>
-    <div><label for="remov">أيام الشغل الباقية (تلقائي)</label><input id="remov" type="number" inputmode="numeric" min="0" placeholder="تلقائي"></div>
+    <div><label for="target">التارجت (صافي)</label><input autocomplete="off" id="target" type="number" inputmode="numeric" min="0" value="5500"></div>
+    <div><label for="remov">أيام الشغل الباقية (تلقائي)</label><input autocomplete="off" id="remov" type="number" inputmode="numeric" min="0" placeholder="تلقائي"></div>
   </div>
   <div class="bar"><i id="bar"></i></div>
   <div class="line"><span>وصلت لـ</span><b id="pct">0%</b></div>
@@ -142,7 +142,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 <div class="card">
   <h2>التبس</h2>
   <div class="row">
-    <div><label for="tips">إجمالي التبس اللي أخدته</label><input id="tips" type="number" inputmode="numeric" min="0" value="0"></div>
+    <div><label for="tips">إجمالي التبس اللي أخدته</label><input autocomplete="off" id="tips" type="number" inputmode="numeric" min="0" value="0"></div>
   </div>
   <div class="note">التبس فلوس زيادة من الزبون. أي مصروف بتسجله بيتخصم من التبس الأول، ولو التبس خلص أو المصروف أكبر منه الباقي بيتخصم من فلوس جيبك.</div>
 </div>
@@ -151,34 +151,34 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <h2>المصاريف (الحاجات اللي صرفتها)</h2>
   <div id="items"></div>
   <div class="addrow">
-    <div><label for="newname">اسم المصروف</label><input id="newname" type="text" placeholder="مثلًا: غدا"></div>
-    <div><label for="newamt">المبلغ</label><input id="newamt" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+    <div><label for="newname">اسم المصروف</label><input autocomplete="off" id="newname" type="text" placeholder="مثلًا: غدا"></div>
+    <div><label for="newamt">المبلغ</label><input autocomplete="off" id="newamt" type="number" inputmode="decimal" min="0" placeholder="0"></div>
     <button id="addItem" type="button" class="btn add">إضافة</button>
   </div>
   <div class="note" id="spsum"></div>
   <div style="height:12px"></div>
   <div class="row">
-    <div><label for="expday">مصاريف متوقعة يوميًا (للتوقع)</label><input id="expday" type="number" inputmode="numeric" min="0" value="0"></div>
+    <div><label for="expday">مصاريف متوقعة يوميًا (للتوقع)</label><input autocomplete="off" id="expday" type="number" inputmode="numeric" min="0" value="0"></div>
   </div>
   <div class="row">
-    <div><label for="loan">السلفة من صاحبك</label><input id="loan" type="number" inputmode="numeric" min="0" value="300"></div>
-    <div><label for="workedov">أيام الشغل اللي فاتت (تلقائي)</label><input id="workedov" type="number" inputmode="numeric" min="1" placeholder="تلقائي"></div>
+    <div><label for="loan">السلفة من صاحبك</label><input autocomplete="off" id="loan" type="number" inputmode="numeric" min="0" value="300"></div>
+    <div><label for="workedov">أيام الشغل اللي فاتت (تلقائي)</label><input autocomplete="off" id="workedov" type="number" inputmode="numeric" min="1" placeholder="تلقائي"></div>
   </div>
-  <label class="chk"><input id="repaid" type="checkbox"> رجعت السلفة لصاحبي</label>
+  <label class="chk"><input autocomplete="off" id="repaid" type="checkbox"> رجعت السلفة لصاحبي</label>
   <div class="row" style="margin-top:12px">
-    <div><label for="pocket">آخر عدّ لجيبي (اختياري)</label><input id="pocket" type="number" inputmode="numeric" min="0" placeholder="اختياري"></div>
+    <div><label for="pocket">آخر عدّ لجيبي (اختياري)</label><input autocomplete="off" id="pocket" type="number" inputmode="numeric" min="0" placeholder="اختياري"></div>
   </div>
   <div class="row" style="margin-top:12px">
-    <div><label for="noOffer">أوردرات كاش دفع فيها 27 (من غير عرض) · لليوم المختار</label><input id="noOffer" type="number" inputmode="numeric" min="0" value="0"></div>
+    <div><label for="noOffer">أوردرات كاش دفع فيها 27 (من غير عرض) · لليوم المختار</label><input autocomplete="off" id="noOffer" type="number" inputmode="numeric" min="0" value="0"></div>
   </div>
   <div class="row" style="margin-top:10px">
-    <div><label for="cashAdj">تعديل الكاش (±ج) · لليوم المختار</label><input id="cashAdj" type="number" inputmode="decimal" placeholder="مثلًا -15"></div>
+    <div><label for="cashAdj">تعديل الكاش (±ج) · لليوم المختار</label><input autocomplete="off" id="cashAdj" type="number" inputmode="decimal" placeholder="مثلًا -15"></div>
   </div>
   <div class="note">لو أوردر كاش دفع توصيل مختلف عن 20 أو 27 (مثلًا 5)، اكتب الفرق هنا. ممكن تقارن بخانة "كاش" في تقرير أوردراتي.</div>
   <details style="margin-top:12px"><summary>إعدادات الأسعار</summary>
     <div class="row" style="margin-top:10px">
-      <div><label for="fee">توصيل كاش/فيزا (ج)</label><input id="fee" type="number" inputmode="decimal" min="0" value="20"></div>
-      <div><label for="offer">عرض التوصيل (ج)</label><input id="offer" type="number" inputmode="decimal" min="0" value="7"></div>
+      <div><label for="fee">توصيل كاش/فيزا (ج)</label><input autocomplete="off" id="fee" type="number" inputmode="decimal" min="0" value="20"></div>
+      <div><label for="offer">عرض التوصيل (ج)</label><input autocomplete="off" id="offer" type="number" inputmode="decimal" min="0" value="7"></div>
     </div>
   </details>
 </div>
