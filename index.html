@@ -302,7 +302,7 @@ function render(){
   renderItems();renderTips();
   const spent=items.reduce((a,x)=>a+x.a,0),tipsIn=tipsList.reduce((a,x)=>a+x.a,0),fromTips=Math.min(tipsIn,spent),exp=spent-fromTips;
   $('spsum').textContent='إجمالي اللي صرفته '+j(spent)+' ← من التبس '+j(fromTips)+' + من فلوس جيبك '+j(exp);
-  const fees=total*cfee,net=gross-fees-exp,repaid=$('repaid').checked,loan=repaid?0:n('loan');
+  const fees=(total+pend)*cfee,net=gross-fees-exp,repaid=$('repaid').checked,loan=repaid?0:n('loan');
   const tipsLeft=tipsIn-fromTips;
   const mine=cashFee-exp,inapp=visaFee+offers-fees,expected=mine+loan+tipsLeft;
   $('tipsleft').textContent=j(tipsLeft);
@@ -311,7 +311,7 @@ function render(){
   $('netsub').textContent='إجمالي '+j(gross)+' − رسوم شركة '+j(fees)+' − مصاريف '+j(exp);
   $('mine').textContent=j(mine);
   $('inapp').textContent=j(inapp);
-  $('inappsub').textContent='فيزا '+f(visaFee)+' + عروض '+f(offers)+' − رسوم شركة '+f(fees)+(pend?' · +'+f(pend*(fee+offer-cfee))+' مستني مراجعة':'');
+  $('inappsub').textContent='فيزا '+f(visaFee)+' + عروض '+f(offers)+' − رسوم شركة '+f(fees)+(pend?' · +'+f(pend*(fee+offer))+' مستني مراجعة':'');
   $('owed').textContent=j(loan);
   $('owedsub').textContent=repaid?'رجعتها خلاص':'لسه مرجعتهاش';
   $('expected').textContent=j(expected);
