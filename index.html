@@ -188,6 +188,9 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
       <div><label for="fee">توصيل كاش/فيزا (ج)</label><input autocomplete="off" id="fee" type="number" inputmode="decimal" min="0" value="20"></div>
       <div><label for="offer">عرض التوصيل (ج)</label><input autocomplete="off" id="offer" type="number" inputmode="decimal" min="0" value="7"></div>
     </div>
+    <div class="row" style="margin-top:10px">
+      <div><label for="cfee">رسوم الشركة المخصومة على كل أوردر (ج)</label><input autocomplete="off" id="cfee" type="number" inputmode="decimal" min="0" value="7"></div>
+    </div>
   </details>
 </div>
 
@@ -218,7 +221,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   </div>
   <div id="chart" style="margin-top:12px"></div>
   <div class="tbl" id="tbl"></div>
-  <div class="note">الكسب = أوردرات × 27. الخط المتقطع هو المطلوب يوميًا عشان توصل التارجت (بعد المصاريف).</div>
+  <div class="note">الكسب = أوردرات × 20 (27 − 7 رسوم شركة). الخط المتقطع هو المطلوب يوميًا عشان توصل التارجت (بعد المصاريف).</div>
 </div>
 
 <div class="card">
@@ -243,11 +246,12 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="line"><span>فلوس الفيزا في الابلكيشن</span><b id="d_visafee">0 ج</b></div>
   <div class="line"><span>العروض في الابلكيشن</span><b id="d_offers">0 ج</b></div>
   <div class="line"><span>إجمالي الكسب</span><b id="d_gross">0 ج</b></div>
+  <div class="line"><span>رسوم الشركة (خصم من المحفظة)</span><b id="d_fees">0 ج</b></div>
   <div class="line"><span>اتخصم من فلوس الشغل</span><b id="d_exp">0 ج</b></div>
 </div>
 
 <script>
-const IDS=['target','remov','expday','loan','workedov','pocket','fee','offer','minfloat'];
+const IDS=['target','remov','expday','loan','workedov','pocket','fee','offer','cfee','minfloat'];
 const $=i=>document.getElementById(i);
 const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
 const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
@@ -290,7 +294,7 @@ function render(){
   for(const k in log){const d=log[k],t=Math.max(0,d.t||0),v=Math.min(Math.max(0,d.v||0),t);
     total+=t;visa+=v;no+=Math.min(Math.max(0,d.n||0),t-v);adj+=d.a||0;pend+=d.p||0;if(t>0)workedDays++}
   const cash=total-visa;
-  const fee=n('fee'),offer=n('offer');
+  const fee=n('fee'),offer=n('offer'),cfee=n('cfee');
   const sd=day(sel);
   $('allsum').textContent='إجمالي كل الأيام: '+f(total)+' أوردر (فيزا '+f(visa)+') · اليوم المختار: '+f(sd.t)+' أوردر'+(pend?' · تاسك قيد المراجعة: '+f(pend):'');
   $('taskbox').hidden=!(sd.p>0);$('tasktxt').textContent='⏳ تاسك قيد المراجعة في اليوم ده: '+f(sd.p||0)+' (27 ج لكل واحد، مش محسوبين في الربح لحد ما تأكدهم)';
@@ -298,16 +302,16 @@ function render(){
   renderItems();renderTips();
   const spent=items.reduce((a,x)=>a+x.a,0),tipsIn=tipsList.reduce((a,x)=>a+x.a,0),fromTips=Math.min(tipsIn,spent),exp=spent-fromTips;
   $('spsum').textContent='إجمالي اللي صرفته '+j(spent)+' ← من التبس '+j(fromTips)+' + من فلوس جيبك '+j(exp);
-  const net=gross-exp,repaid=$('repaid').checked,loan=repaid?0:n('loan');
+  const fees=total*cfee,net=gross-fees-exp,repaid=$('repaid').checked,loan=repaid?0:n('loan');
   const tipsLeft=tipsIn-fromTips;
-  const mine=cashFee-exp,inapp=visaFee+offers,expected=mine+loan+tipsLeft;
+  const mine=cashFee-exp,inapp=visaFee+offers-fees,expected=mine+loan+tipsLeft;
   $('tipsleft').textContent=j(tipsLeft);
   $('tipssub').textContent='أخدت '+f(tipsIn)+' − اتصرف منه '+f(fromTips);
   $('net').textContent=j(net);
-  $('netsub').textContent='إجمالي '+j(gross)+' − مصاريف من الشغل '+j(exp);
+  $('netsub').textContent='إجمالي '+j(gross)+' − رسوم شركة '+j(fees)+' − مصاريف '+j(exp);
   $('mine').textContent=j(mine);
   $('inapp').textContent=j(inapp);
-  $('inappsub').textContent='فيزا '+f(visaFee)+' + عروض '+f(offers)+(pend?' · +'+f(pend*(fee+offer))+' مستني مراجعة':'');
+  $('inappsub').textContent='فيزا '+f(visaFee)+' + عروض '+f(offers)+' − رسوم شركة '+f(fees)+(pend?' · +'+f(pend*(fee+offer-cfee))+' مستني مراجعة':'');
   $('owed').textContent=j(loan);
   $('owedsub').textContent=repaid?'رجعتها خلاص':'لسه مرجعتهاش';
   $('expected').textContent=j(expected);
@@ -318,7 +322,7 @@ function render(){
   if(hasP){const est=expected+offset;$('diff').textContent=j(est);
     $('diffsub').textContent=offset===0?'مظبوط مع آخر عدّ':'فرق آخر عدّ عن المفروض: '+(offset>0?'+':'')+f(offset)+' ج'+(offset<0?' (ناقص، راجع مصاريفك)':' (زيادة، يمكن مصروف ناسيه)')}
   $('d_cash').textContent=f(cash);$('d_cashfee').textContent=j(cashFee);$('d_visafee').textContent=j(visaFee);
-  $('d_offers').textContent=j(offers);$('d_gross').textContent=j(gross);$('d_exp').textContent=j(exp);
+  $('d_offers').textContent=j(offers);$('d_gross').textContent=j(gross);$('d_fees').textContent=j(fees);$('d_exp').textContent=j(exp);
   // target
   const workedAuto=Math.max(1,workedDays);$('workedov').placeholder='تلقائي: '+workedAuto;$('remov').placeholder='تلقائي: '+autoDays();
   const target=n('target'),worked=Math.max(1,$('workedov').value.trim()===''?workedAuto:n('workedov'));
@@ -327,11 +331,11 @@ function render(){
   $('bar').style.width=Math.min(100,pct)+'%';
   $('pct').textContent=f(pct)+'%';$('remain').textContent=j(remain);$('days').textContent=f(rem);
   const recurDay=n('expday'),perDay=rem>0?remain/rem:remain;
-  const unit=fee+offer;
+  const unit=fee+offer-cfee;
   $('perday').textContent=j(perDay);
   $('ordday').textContent=unit>0?Math.ceil((perDay+recurDay)/unit):0;
   // صافي يومي = كسب يومي − مصاريف متكررة يومية (من غير المرة الواحدة)
-  const dailyNet=gross/worked-recurDay;
+  const dailyNet=(gross-fees)/worked-recurDay;
   const projection=net+dailyNet*rem;
   $('proj').textContent=j(projection);
   const st=$('status');
@@ -383,7 +387,7 @@ function renderTips(){
 function ksort(keys){return keys.sort((a,b)=>{const x=a.split('-').map(Number),y=b.split('-').map(Number);return (x[0]-y[0])||(x[1]-y[1])||(x[2]-y[2])})}
 function svgEl(t,a,txt){const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e}
 function renderHist(target,recurDay){
-  const fee=n('fee'),offer=n('offer'),unit=fee+offer;
+  const unit=n('fee')+n('offer')-n('cfee');
   const set={};for(const k in log)set[k]=1;tipsList.forEach(x=>{if(x.d)set[x.d]=1});items.forEach(x=>{if(x.d)set[x.d]=1});
   const keys=ksort(Object.keys(set));
   const rows=keys.map(k=>{const d=log[k]||{},t=Math.max(0,d.t||0);
