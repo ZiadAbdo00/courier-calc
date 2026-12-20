@@ -228,6 +228,11 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
     <button id="bkExport" type="button" class="btn sm">حفظ / إرسال نسخة</button>
     <label class="btn ghost sm" style="margin-top:0;display:flex;align-items:center;justify-content:center;cursor:pointer">استرجاع نسخة<input autocomplete="off" id="bkFile" type="file" accept=".json,application/json" hidden></label>
   </div>
+  <div class="row" style="margin-top:10px">
+    <button id="bkCopy" type="button" class="btn ghost sm" style="margin-top:0">نسخ كنص</button>
+    <button id="bkPaste" type="button" class="btn ghost sm" style="margin-top:0">استرجاع من النص</button>
+  </div>
+  <textarea id="bkText" rows="3" autocomplete="off" placeholder="هنا يظهر النص، أو الصق نسخة سبق ما نسختها" style="margin-top:10px;width:100%;background:#0b0b0e;color:#e5e5ea;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;direction:ltr"></textarea>
   <div class="note">الحفظ بيطلّع ملف تبعته لنفسك على تيليجرام أو واتساب. الاسترجاع بيبدّل كل البيانات الحالية بالنسخة.</div>
 </div>
 
@@ -455,31 +460,39 @@ function renderBackupNote(){
   el.textContent=dd<=0?'آخر نسخة احتياطية: النهارده ✓':'آخر نسخة احتياطية من '+dd+' يوم'+(dd>=3?' ⚠️ خد نسخة جديدة':'');
   el.style.color=dd>=3?'var(--am)':'var(--mu)';
 }
+function bkBody(){
+  save();let data=null;try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  return JSON.stringify({app:'courier-calc',version:2,savedAt:new Date().toISOString(),data});
+}
+function bkMark(){try{localStorage.setItem(LB,String(Date.now()))}catch(e){}renderBackupNote()}
+function bkMsg(t,c){const el=$('bk_note');el.textContent=t;el.style.color=c||'var(--gr)'}
+function bkDownload(body,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 async function exportBackup(){
-  save();
-  let data=null;try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  const body=JSON.stringify({app:'courier-calc',version:2,savedAt:new Date().toISOString(),data},null,1);
-  const d=new Date(),name='courier-backup-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.json';
-  const file=new File([body],name,{type:'application/json'});
+  const body=bkBody(),d=new Date(),name='courier-backup-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.json';
+  $('bkText').value=body;
+  bkMsg('جاري تجهيز النسخة...');
   try{
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'نسخة احتياطية'})}
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove()}
-    try{localStorage.setItem(LB,String(Date.now()))}catch(e){}
-  }catch(e){if(e&&e.name==='AbortError')return}
-  renderBackupNote();
+    const file=new File([body],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'نسخة احتياطية'});bkMark();return}
+  }catch(e){if(e&&e.name==='AbortError'){renderBackupNote();return}}
+  try{bkDownload(body,name);bkMark();bkMsg('اتحمّل ملف '+name+' (شوفه في Downloads). ولو مش لاقيه دوس "نسخ كنص"','var(--gr)');return}catch(e){}
+  bkMsg('الملف ماشتغلش على جهازك، دوس "نسخ كنص" والصقه في رسالة لنفسك','var(--am)');
 }
-function importBackup(file){
-  if(!file)return;
-  const r=new FileReader();
-  r.onload=()=>{
-    let o;try{o=JSON.parse(r.result)}catch(e){alert('الملف مش نسخة صالحة');return}
-    if(!o||o.app!=='courier-calc'||!o.data||typeof o.data!=='object'||!o.data._log||typeof o.data._log!=='object'){alert('الملف ده مش نسخة من الحاسبة');return}
-    const days=Object.keys(o.data._log).filter(k=>DK.test(k)).length;
-    if(!confirm('هتسترجع نسخة فيها '+days+' يوم، وده هيبدّل كل بياناتك الحالية. تكمّل؟'))return;
-    try{localStorage.setItem(KEY,JSON.stringify(o.data));location.reload()}catch(e){alert('معرفتش أحفظ النسخة')}
-  };
-  r.readAsText(file);
+async function copyBackup(){
+  const body=bkBody();$('bkText').value=body;
+  try{await navigator.clipboard.writeText(body);bkMark();bkMsg('اتنسخ ✓ الصقه في رسالة لنفسك (تيليجرام/واتساب)')}
+  catch(e){const t=$('bkText');t.focus();t.select();bkMsg('اتحدد النص فوق، اضغط مطوّل وانسخه','var(--am)')}
 }
+function importText(txt){
+  let o;try{o=JSON.parse(txt)}catch(e){alert('النص مش نسخة صالحة');return}
+  if(!o||o.app!=='courier-calc'||!o.data||typeof o.data!=='object'||!o.data._log||typeof o.data._log!=='object'){alert('ده مش نسخة من الحاسبة');return}
+  const days=Object.keys(o.data._log).filter(k=>DK.test(k)).length;
+  if(!confirm('هتسترجع نسخة فيها '+days+' يوم، وده هيبدّل كل بياناتك الحالية. تكمّل؟'))return;
+  try{localStorage.setItem(KEY,JSON.stringify(o.data));location.reload()}catch(e){alert('معرفتش أحفظ النسخة')}
+}
+function importBackup(file){if(!file)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(file)}
+$('bkCopy').addEventListener('click',copyBackup);
+$('bkPaste').addEventListener('click',()=>importText($('bkText').value));
 $('bkExport').addEventListener('click',exportBackup);
 $('bkFile').addEventListener('change',e=>{importBackup(e.target.files[0]);e.target.value=''});
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>addTips(parseFloat(b.dataset.tip))));
