@@ -1,4 +1,4 @@
-const CACHE = 'courier-calc-v10';
+const CACHE = 'courier-calc-v11';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

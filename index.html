@@ -207,6 +207,16 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 </div>
 
 <div class="card">
+  <h2>🔮 ماذا لو؟</h2>
+  <div class="row">
+    <div><label for="wi">لو عملت كام أوردر في اليوم (من النهارده)</label><input autocomplete="off" id="wi" type="number" inputmode="numeric" min="0" placeholder="مثلًا 18"></div>
+  </div>
+  <div class="line"><span>هتوصل آخر الشهر</span><b id="wi_res">-</b></div>
+  <div class="note" id="wi_note"></div>
+  <div class="tbl" id="wi_tbl" style="grid-template-columns:1fr 1.3fr 1.3fr"></div>
+</div>
+
+<div class="card">
   <h2>💳 المحفظة</h2>
   <div class="line"><span>اللي المفروض يكون فيها دلوقتي</span><b id="w_exp">0 ج</b></div>
   <div class="line"><span>سحبت منها لحد دلوقتي</span><b id="w_wd">0 ج</b></div>
@@ -252,6 +262,13 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 </div>
 
 <div class="card">
+  <h2>⏰ ساعات الذروة</h2>
+  <div class="note" id="hr_top" style="margin-top:0"></div>
+  <div id="hr_chart" style="margin-top:10px"></div>
+  <div class="note" id="hr_note"></div>
+</div>
+
+<div class="card">
   <h2>💾 نسخة احتياطية</h2>
   <div class="note" id="bk_note" style="margin-top:0"></div>
   <div class="row" style="margin-top:10px">
@@ -286,7 +303,7 @@ const j=x=>f(x)+' ج';
 const KEY='courier-calc-v1';
 let offset=null;let items=[{n:'الباقة (شهرية)',a:250,d:''},{n:'الهولدر',a:200,d:''},{n:'الأكل',a:205,d:''}];let log={};let tipsList=[];let wdList=[];const DK=/^\d{4}-\d{1,2}-\d{1,2}$/;const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0,p:0});
 function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;o._off=offset;o._items=items;o._tips=tipsList;o._wd=wdList;o.lit=$('lit').checked;o._log=log;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid;$('lit').checked=!!o.lit;if(Array.isArray(o._wd))wdList=o._wd.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a)).map(x=>({n:x.n,a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._tips))tipsList=o._tips.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(parseFloat(o.tips)>0)tipsList=[{d:'',a:parseFloat(o.tips)}];if(o._log&&typeof o._log==='object'){log={};for(const k in o._log){if(!DK.test(k))continue;const d=o._log[k]||{};log[k]={t:+d.t||0,v:+d.v||0,n:+d.n||0,a:+d.a||0,p:+d.p||0}}}else migrate(o)}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid;$('lit').checked=!!o.lit;if(Array.isArray(o._wd))wdList=o._wd.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a)).map(x=>({n:x.n,a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._tips))tipsList=o._tips.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(parseFloat(o.tips)>0)tipsList=[{d:'',a:parseFloat(o.tips)}];if(o._log&&typeof o._log==='object'){log={};for(const k in o._log){if(!DK.test(k))continue;const d=o._log[k]||{};const h={};if(d.h&&typeof d.h==='object')for(const q in d.h){const c=+d.h[q];if(/^\d{1,2}$/.test(q)&&+q<24&&c>0)h[q]=c}log[k]={t:+d.t||0,v:+d.v||0,n:+d.n||0,a:+d.a||0,p:+d.p||0,h}}}else migrate(o)}catch(e){}}
 function migrate(o){
   // أيام اتسجلت قبل ما الحاسبة تحفظ كل يوم لوحده
   const past={'2026-12-15':[19,6],'2026-12-16':[15,5],'2026-12-17':[12,5],'2026-12-18':[16,4]};
@@ -310,7 +327,7 @@ function renderDays(){
   keys.forEach(k=>{
     const b=document.createElement('button');b.type='button';b.className='day'+(k===sel?' on':'');
     b.textContent=dayLabel(k);
-    b.addEventListener('click',()=>{writeDay();sel=k;hist.length=0;$('undo').disabled=true;showDay();render()});
+    b.addEventListener('click',()=>{writeDay();sel=k;hist.length=0;hhist.length=0;$('undo').disabled=true;showDay();render()});
     box.appendChild(b);
   });
 }
@@ -371,13 +388,25 @@ function render(){
   else if(projection>=target){st.textContent='ماشي صح 👍';st.className='pill ok'}
   else if(projection>=target*0.9){st.textContent='قريب، زوّد شوية';st.className='pill warn'}
   else{st.textContent='محتاج تزوّد الأوردرات';st.className='pill bad'}
+  let Wb=0,Wr=1;
   // تارجت النهارده
   {const tk=dkey(),td=log[tk]||{},tOrd=Math.max(0,td.t||0),now=new Date(),lastD=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
    const remIncl=$('remov').value.trim()===''?Math.max(1,lastD-now.getDate()+1):Math.max(1,n('remov'));
    const haveBefore=have-tOrd*unit,dayGoal=Math.max(0,target-haveBefore)/remIncl,need=unit>0?Math.ceil(dayGoal/unit):0,left=Math.max(0,need-tOrd);
+   Wb=haveBefore;Wr=remIncl;
    $('td_need').textContent=need;$('td_done').textContent=tOrd;$('td_left').textContent=left;
    $('td_bar').style.width=(need>0?Math.min(100,tOrd/need*100):100)+'%';
    $('td_note').textContent=target-haveBefore<=0?'وصلت التارجت كله ✓':left>0?'فاضل '+left+' أوردر النهارده (حوالي '+f(left*unit)+' ج صافي) عشان تمشي على الخطة':'خلّصت هدف النهارده ✓ أي أوردر زيادة بيريّحك بكرة'}
+  // ماذا لو
+  {const proj=x=>Wb+x*unit*Wr-recurDay*Wr,wk=Object.keys(log).filter(k=>log[k].t>0),avgO=wk.length?Math.round(wk.reduce((a,k)=>a+log[k].t,0)/wk.length):0;
+   const verdict=x=>{const p=proj(x);return p>=target?'وصلت ✓ (+'+f(p-target)+')':'ناقص '+f(target-p)};
+   const wv=$('wi').value.trim();
+   if(wv===''){$('wi_res').textContent='-';$('wi_note').textContent='اكتب عدد الأوردرات اللي تقدر تعملها يوميًا لحد آخر الشهر. الحساب بيبدأ من النهارده، وفاضل '+f(Wr)+' يوم.'}
+   else{const x=n('wi'),p=proj(x);$('wi_res').textContent=j(p);$('wi_note').textContent=p>=target?'كده توصل التارجت '+j(target)+' وتزيد '+j(p-target)+' ✓':'ناقصك '+j(target-p)+' عن التارجت '+j(target)+'. يعني محتاج حوالي '+Math.ceil((target-p)/(unit*Wr))+' أوردر زيادة كل يوم.'}
+   const tb=$('wi_tbl');tb.textContent='';
+   ['أوردر/يوم','هتوصل','النتيجة'].forEach(h=>{const c=document.createElement('div');c.className='h';c.textContent=h;tb.appendChild(c)});
+   const sc=[...new Set([avgO,16,18,20,22,25].filter(x=>x>0))].sort((a,b)=>a-b);
+   sc.forEach(x=>{[x+(x===avgO?' (معدلك)':''),f(proj(x)),verdict(x)].forEach(v=>{const c=document.createElement('div');c.textContent=v;tb.appendChild(c)})})}
   // المحفظة
   {const expW=inapp-wdSum;$('w_exp').textContent=j(expW);$('w_wd').textContent=j(wdSum);
    const wb=$('walletbal').value.trim();
@@ -394,12 +423,13 @@ function render(){
   $('pl_all').textContent=loan>0?j(loan+minf):'-';$('pl_need').textContent=loan>0?j(needTo):'-';
   $('pl_days').textContent=loan<=0?'-':needTo<=0?'دلوقتي':dailyCash>0?Math.ceil(needTo/dailyCash)+' يوم':'-';
   $('pl_note').textContent=loan<=0?'مفيش سلفة عليك دلوقتي 👌':canRepay>0?'تقدر ترجع لحد '+j(canRepay)+' ويفضل معاك '+j(minf)+'. بعد ما ترجع دوس "تم" وهينقص من اللي عليك.':'لسه مينفعش ترجع حاجة من غير ما يقل اللي معاك عن '+j(minf)+'. كاش الأوردرات الجاية هيقرّبك (حوالي '+f(Math.max(0,dailyCash))+' ج في اليوم).';
-  renderHist(target,recurDay);
+  renderHist(target,recurDay);renderHours();
   renderBackupNote();
   save();
 }
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
-const hist=[];
+const hist=[],hhist=[];
+function rec(){const d=day(sel);d.h=d.h||{};const hr=new Date().getHours();d.h[hr]=(d.h[hr]||0)+1;hhist.push([sel,hr])}
 function renderItems(){
   const box=$('items');box.textContent='';
   if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent='لسه مفيش مصاريف';box.appendChild(e);return}
@@ -411,6 +441,22 @@ function renderItems(){
     x.addEventListener('click',()=>{items.splice(i,1);render()});
     r.append(nm,am,x);box.appendChild(r);
   });
+}
+function hLabel(h){return h===0?'12ص':h<12?h+'ص':h===12?'12م':(h-12)+'م'}
+function renderHours(){
+  const c=new Array(24).fill(0);let tot=0;
+  for(const k in log){const h=log[k].h||{};for(const q in h){c[+q]+=h[q];tot+=h[q]}}
+  const top=$('hr_top'),ch=$('hr_chart');ch.textContent='';
+  if(tot<5){top.textContent='لسه مفيش بيانات كفاية. كل ما تدوس +1 كاش أو +1 فيزا بتتسجل الساعة، وبعد كام يوم هتعرف أحسن ساعات لشغلك.';$('hr_note').textContent=tot?'مسجّل '+tot+' أوردر بالساعة لحد دلوقتي.':'';return}
+  const order=[];for(let i=6;i<30;i++)order.push(i%24);
+  const idx=c.map((v,h)=>[h,v]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  top.textContent='أحسن ساعات: '+idx.map(x=>hLabel(x[0])+' ('+x[1]+')').join(' · ');
+  const W=320,H=110,mx=Math.max(...c),bw=W/24,svg=svgEl('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',dir:'ltr'});
+  order.forEach((h,i)=>{const bh=c[h]?Math.max(3,(H-30)*c[h]/mx):0,x=i*bw+bw*0.12,w=bw*0.76;
+    if(bh)svg.appendChild(svgEl('rect',{x,y:H-18-bh,width:w,height:bh,rx:2,fill:idx.some(t=>t[0]===h)?'#4ade80':'#2f8f56'}));
+    if(i%3===0)svg.appendChild(svgEl('text',{x:x+w/2,y:H-5,'text-anchor':'middle','font-size':9,fill:'#8b8b95'},hLabel(h)))});
+  ch.appendChild(svg);
+  $('hr_note').textContent='مبني على '+tot+' أوردر مسجّل بالساعة (الأوردرات اللي بتدوس عليها بالزرار بس).';
 }
 function renderWd(){
   const box=$('wditems');box.textContent='';
@@ -489,11 +535,12 @@ function bump(kind){
   $('total').value=n('total')+1;
   if(kind==='visa')$('visa').value=n('visa')+1;
   if(kind==='cash27')$('noOffer').value=n('noOffer')+1;
-  hist.push(kind);$('undo').disabled=false;render();
+  rec();hist.push(kind);$('undo').disabled=false;render();
 }
 function undo(){
   const kind=hist.pop();if(!kind)return;
   if(kind==='task'){const d=day(sel);d.p=Math.max(0,(d.p||0)-1);$('undo').disabled=hist.length===0;render();return}
+  const hx=hhist.pop();if(hx){const dd=day(hx[0]);if(dd.h&&dd.h[hx[1]]>0)dd.h[hx[1]]--}
   $('total').value=Math.max(0,n('total')-1);
   if(kind==='visa')$('visa').value=Math.max(0,n('visa')-1);
   if(kind==='cash27')$('noOffer').value=Math.max(0,n('noOffer')-1);
@@ -560,7 +607,7 @@ if(!Object.keys(log).length)migrate({});
 try{if(!localStorage.getItem('courier-fix1')){const a=log['2026-12-20'],b=log['2026-12-19'];if(a&&b&&a.t>0&&a.t===b.t&&a.v===b.v){a.t=0;a.v=0;a.n=0;a.a=0;a.p=0}localStorage.setItem('courier-fix1','1')}}catch(e){}
 sel=dkey();day(sel);showDay();
 let curKey=dkey();
-function rollDay(){const k=dkey();if(k===curKey)return;const wasToday=(sel===curKey);curKey=k;if(wasToday){writeDay();sel=k;hist.length=0;$('undo').disabled=true;day(sel);showDay()}render()}
+function rollDay(){const k=dkey();if(k===curKey)return;const wasToday=(sel===curKey);curKey=k;if(wasToday){writeDay();sel=k;hist.length=0;hhist.length=0;$('undo').disabled=true;day(sel);showDay()}render()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollDay()});
 window.addEventListener('focus',rollDay);
 setInterval(rollDay,60000);
