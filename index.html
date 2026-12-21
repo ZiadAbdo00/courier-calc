@@ -122,6 +122,15 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="s" id="netsub"></div>
 </div>
 
+<div class="card">
+  <h2>🎯 النهارده</h2>
+  <div class="line"><span>المطلوب النهارده (أوردرات)</span><b id="td_need">0</b></div>
+  <div class="line"><span>عملت لحد دلوقتي</span><b id="td_done">0</b></div>
+  <div class="line"><span>فاضل</span><b id="td_left" style="color:var(--gr)">0</b></div>
+  <div class="bar"><i id="td_bar"></i></div>
+  <div class="note" id="td_note" style="margin-top:8px"></div>
+</div>
+
 <div class="tiles">
   <div class="tile"><div class="k">ملكك في الجيب</div><div class="v" id="mine">0</div><div class="s">كاش الـ20 − المصاريف</div></div>
   <div class="tile am"><div class="k">ليك في الابلكيشن</div><div class="v" id="inapp">0</div><div class="s" id="inappsub">فيزا + عروض</div></div>
@@ -137,9 +146,12 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
     <div><label for="target">التارجت (صافي)</label><input autocomplete="off" id="target" type="number" inputmode="numeric" min="0" value="5500"></div>
     <div><label for="remov">أيام الشغل الباقية (تلقائي)</label><input autocomplete="off" id="remov" type="number" inputmode="numeric" min="0" placeholder="تلقائي"></div>
   </div>
+    <label class="chk"><input autocomplete="off" id="lit" type="checkbox"> رد السلفة من التارجت (يزوّد التارجت بقيمة اللي عليك)</label>
   <div class="bar"><i id="bar"></i></div>
   <div class="line"><span>وصلت لـ</span><b id="pct">0%</b></div>
   <div class="line"><span>باقي لك</span><b id="remain">0 ج</b></div>
+  <div class="line"><span>في إيدك دلوقتي (بتاعك)</span><b id="tg_hand">0 ج</b></div>
+  <div class="line"><span>مستني في المحفظة (لازم يتسحب)</span><b id="tg_wallet">0 ج</b></div>
   <div class="line"><span>أيام باقية</span><b id="days">0</b></div>
   <div class="line"><span>لازم يوميًا (صافي)</span><b id="perday">0 ج</b></div>
   <div class="line"><span>يعني أوردرات في اليوم</span><b id="ordday">0</b></div>
@@ -192,6 +204,21 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
       <div><label for="cfee">رسوم الشركة المخصومة على كل أوردر (ج)</label><input autocomplete="off" id="cfee" type="number" inputmode="decimal" min="0" value="7"></div>
     </div>
   </details>
+</div>
+
+<div class="card">
+  <h2>💳 المحفظة</h2>
+  <div class="line"><span>اللي المفروض يكون فيها دلوقتي</span><b id="w_exp">0 ج</b></div>
+  <div class="line"><span>سحبت منها لحد دلوقتي</span><b id="w_wd">0 ج</b></div>
+  <div id="wditems"></div>
+  <div class="addrow" style="grid-template-columns:1fr auto">
+    <div><label for="wdamt">سحبت من المحفظة مبلغ</label><input autocomplete="off" id="wdamt" type="number" inputmode="decimal" min="0" placeholder="مثلًا 500"></div>
+    <button id="wdBtn" type="button" class="btn add">تم</button>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <div><label for="walletbal">رصيد المحفظة في ابلكيشن فاست (اختياري)</label><input autocomplete="off" id="walletbal" type="number" inputmode="decimal" placeholder="اكتب الرصيد اللي ظاهرلك"></div>
+  </div>
+  <div class="note" id="w_note"></div>
 </div>
 
 <div class="card">
@@ -251,15 +278,15 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 </div>
 
 <script>
-const IDS=['target','remov','expday','loan','workedov','pocket','fee','offer','cfee','minfloat'];
+const IDS=['target','remov','expday','loan','workedov','pocket','fee','offer','cfee','minfloat','walletbal'];
 const $=i=>document.getElementById(i);
 const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
 const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
 const j=x=>f(x)+' ج';
 const KEY='courier-calc-v1';
-let offset=null;let items=[{n:'الباقة (شهرية)',a:250,d:''},{n:'الهولدر',a:200,d:''},{n:'الأكل',a:205,d:''}];let log={};let tipsList=[];const DK=/^\d{4}-\d{1,2}-\d{1,2}$/;const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0,p:0});
-function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;o._off=offset;o._items=items;o._tips=tipsList;o._log=log;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid;if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a)).map(x=>({n:x.n,a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._tips))tipsList=o._tips.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(parseFloat(o.tips)>0)tipsList=[{d:'',a:parseFloat(o.tips)}];if(o._log&&typeof o._log==='object'){log={};for(const k in o._log){if(!DK.test(k))continue;const d=o._log[k]||{};log[k]={t:+d.t||0,v:+d.v||0,n:+d.n||0,a:+d.a||0,p:+d.p||0}}}else migrate(o)}catch(e){}}
+let offset=null;let items=[{n:'الباقة (شهرية)',a:250,d:''},{n:'الهولدر',a:200,d:''},{n:'الأكل',a:205,d:''}];let log={};let tipsList=[];let wdList=[];const DK=/^\d{4}-\d{1,2}-\d{1,2}$/;const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0,p:0});
+function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;o._off=offset;o._items=items;o._tips=tipsList;o._wd=wdList;o.lit=$('lit').checked;o._log=log;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid;$('lit').checked=!!o.lit;if(Array.isArray(o._wd))wdList=o._wd.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a)).map(x=>({n:x.n,a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._tips))tipsList=o._tips.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(parseFloat(o.tips)>0)tipsList=[{d:'',a:parseFloat(o.tips)}];if(o._log&&typeof o._log==='object'){log={};for(const k in o._log){if(!DK.test(k))continue;const d=o._log[k]||{};log[k]={t:+d.t||0,v:+d.v||0,n:+d.n||0,a:+d.a||0,p:+d.p||0}}}else migrate(o)}catch(e){}}
 function migrate(o){
   // أيام اتسجلت قبل ما الحاسبة تحفظ كل يوم لوحده
   const past={'2026-12-15':[19,6],'2026-12-16':[15,5],'2026-12-17':[12,5],'2026-12-18':[16,4]};
@@ -304,7 +331,7 @@ function render(){
   $('spsum').textContent='إجمالي اللي صرفته '+j(spent)+' ← من التبس '+j(fromTips)+' + من فلوس جيبك '+j(exp);
   const fees=(total+pend)*cfee,net=gross-fees-exp,repaid=$('repaid').checked,loan=repaid?0:n('loan');
   const tipsLeft=tipsIn-fromTips;
-  const mine=cashFee-exp,inapp=visaFee+offers-fees,expected=mine+loan+tipsLeft;
+  const wdSum=wdList.reduce((a,x)=>a+x.a,0),mine=cashFee-exp,inapp=visaFee+offers-fees,expected=mine+loan+tipsLeft+wdSum;
   $('tipsleft').textContent=j(tipsLeft);
   $('tipssub').textContent='أخدت '+f(tipsIn)+' − اتصرف منه '+f(fromTips);
   $('net').textContent=j(net);
@@ -325,9 +352,10 @@ function render(){
   $('d_offers').textContent=j(offers);$('d_gross').textContent=j(gross);$('d_fees').textContent=j(fees);$('d_exp').textContent=j(exp);
   // target
   const workedAuto=Math.max(1,workedDays);$('workedov').placeholder='تلقائي: '+workedAuto;$('remov').placeholder='تلقائي: '+autoDays();
-  const target=n('target'),worked=Math.max(1,$('workedov').value.trim()===''?workedAuto:n('workedov'));
+  const target=n('target')+($('lit').checked?loan:0),worked=Math.max(1,$('workedov').value.trim()===''?workedAuto:n('workedov'));
   const rem=$('remov').value.trim()===''?autoDays():Math.max(0,n('remov'));
-  const pct=target>0?Math.max(0,net)/target*100:0,remain=Math.max(0,target-net);
+  const have=net+tipsLeft,pct=target>0?Math.max(0,have)/target*100:0,remain=Math.max(0,target-have);
+  $('tg_hand').textContent=j(mine+tipsLeft+wdSum);$('tg_wallet').textContent=j(inapp-wdSum);
   $('bar').style.width=Math.min(100,pct)+'%';
   $('pct').textContent=f(pct)+'%';$('remain').textContent=j(remain);$('days').textContent=f(rem);
   const recurDay=n('expday'),perDay=rem>0?remain/rem:remain;
@@ -336,13 +364,27 @@ function render(){
   $('ordday').textContent=unit>0?Math.ceil((perDay+recurDay)/unit):0;
   // صافي يومي = كسب يومي − مصاريف متكررة يومية (من غير المرة الواحدة)
   const dailyNet=(gross-fees)/worked-recurDay;
-  const projection=net+dailyNet*rem;
+  const projection=have+dailyNet*rem;
   $('proj').textContent=j(projection);
   const st=$('status');
-  if(net>=target){st.textContent='وصلت التارجت ✓';st.className='pill ok'}
+  if(have>=target){st.textContent='وصلت التارجت ✓';st.className='pill ok'}
   else if(projection>=target){st.textContent='ماشي صح 👍';st.className='pill ok'}
   else if(projection>=target*0.9){st.textContent='قريب، زوّد شوية';st.className='pill warn'}
   else{st.textContent='محتاج تزوّد الأوردرات';st.className='pill bad'}
+  // تارجت النهارده
+  {const tk=dkey(),td=log[tk]||{},tOrd=Math.max(0,td.t||0),now=new Date(),lastD=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+   const remIncl=$('remov').value.trim()===''?Math.max(1,lastD-now.getDate()+1):Math.max(1,n('remov'));
+   const haveBefore=have-tOrd*unit,dayGoal=Math.max(0,target-haveBefore)/remIncl,need=unit>0?Math.ceil(dayGoal/unit):0,left=Math.max(0,need-tOrd);
+   $('td_need').textContent=need;$('td_done').textContent=tOrd;$('td_left').textContent=left;
+   $('td_bar').style.width=(need>0?Math.min(100,tOrd/need*100):100)+'%';
+   $('td_note').textContent=target-haveBefore<=0?'وصلت التارجت كله ✓':left>0?'فاضل '+left+' أوردر النهارده (حوالي '+f(left*unit)+' ج صافي) عشان تمشي على الخطة':'خلّصت هدف النهارده ✓ أي أوردر زيادة بيريّحك بكرة'}
+  // المحفظة
+  {const expW=inapp-wdSum;$('w_exp').textContent=j(expW);$('w_wd').textContent=j(wdSum);
+   const wb=$('walletbal').value.trim();
+   if(wb===''){$('w_note').textContent='اكتب رصيد المحفظة اللي ظاهرلك في الابلكيشن وأنا أقارنه بحسابك.'}
+   else{const dv=n('walletbal')-expW;
+     $('w_note').textContent=Math.abs(dv)<1.5?'مطابق للمحفظة ✓ (فرق '+f(dv)+' ج)':dv>0?'المحفظة أكتر منك بـ '+f(dv)+' ج. غالبًا تاسك اتقبل أو أوردر ناسي تسجله.':'المحفظة أقل منك بـ '+f(-dv)+' ج. غالبًا خصم زيادة أو أوردر متسجل عندك وفاست مسجلوش.'}
+   renderWd()}
   // خطة رد السلفة
   const pocketNow=hasP?expected+offset:expected,minf=n('minfloat');
   const canRepay=loan>0?Math.max(0,Math.min(loan,pocketNow-minf)):0;
@@ -367,6 +409,17 @@ function renderItems(){
     const am=document.createElement('b');am.textContent=j(it.a);
     const x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','حذف');
     x.addEventListener('click',()=>{items.splice(i,1);render()});
+    r.append(nm,am,x);box.appendChild(r);
+  });
+}
+function renderWd(){
+  const box=$('wditems');box.textContent='';
+  wdList.forEach((it,i)=>{
+    const r=document.createElement('div');r.className='item';
+    const nm=document.createElement('span');nm.className='nm';nm.textContent='سحب'+(it.d?' · '+dShort(it.d):'');
+    const am=document.createElement('b');am.textContent=j(it.a);
+    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','حذف');
+    x.addEventListener('click',()=>{wdList.splice(i,1);render()});
     r.append(nm,am,x);box.appendChild(r);
   });
 }
@@ -497,6 +550,7 @@ function importText(txt){
 function importBackup(file){if(!file)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(file)}
 $('bkCopy').addEventListener('click',copyBackup);
 $('bkPaste').addEventListener('click',()=>importText($('bkText').value));
+$('wdBtn').addEventListener('click',()=>{const a=parseFloat($('wdamt').value);if(!(a>0))return;wdList.push({a,d:dkey()});$('wdamt').value='';render()});
 $('bkExport').addEventListener('click',exportBackup);
 $('bkFile').addEventListener('change',e=>{importBackup(e.target.files[0]);e.target.value=''});
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>addTips(parseFloat(b.dataset.tip))));
