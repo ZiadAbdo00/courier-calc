@@ -76,11 +76,20 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 .stat>div{flex:1;background:#121216;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:12px;color:var(--mu)}
 .stat b{display:block;color:var(--tx,#fff);font-size:15px;margin-top:2px}
 .btn.sm{padding:11px 8px;font-size:15px}
+.toast{position:fixed;bottom:14px;left:12px;right:12px;max-width:496px;margin-inline:auto;background:#22222a;border:1px solid #3a3a45;border-radius:14px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:60;font-size:15px;box-shadow:0 6px 24px #000a}
+.toast button{background:transparent;border:1px solid var(--line);color:var(--am);border-radius:10px;padding:6px 12px;font-family:inherit;font-size:14px;font-weight:700}
+#quick{position:fixed;inset:0;background:var(--bg);z-index:40;padding:16px;overflow:auto}
+#quick .qn{font-size:64px;font-weight:800;text-align:center;line-height:1.1}
+#quick .qs{text-align:center;color:var(--mu);font-size:15px;margin-bottom:10px}
+#quick .btn{padding:34px 8px;font-size:30px;border-radius:20px}
+#quick .btn.q2{padding:20px 8px;font-size:22px}
+[hidden]{display:none!important}
 .empty{color:var(--mu);font-size:14px;padding:6px 0}
 </style>
 </head>
 <body>
-<h1>حاسبة الدليفري 🛵</h1>
+<h1>حاسبة الدليفري 🚲</h1>
+<button id="quickOpen" type="button" class="btn ghost" style="margin:0 0 12px;color:var(--gr)">⚡ وضع سريع (أزرار كبيرة)</button>
 
 <div class="card">
   <div class="daybar" id="daybar"></div>
@@ -262,9 +271,26 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 </div>
 
 <div class="card">
+  <h2>🌙 قفل اليوم</h2>
+  <div class="row">
+    <div><label for="cd">اللي معاك في جيبك دلوقتي (عدّه)</label><input autocomplete="off" id="cd" type="number" inputmode="decimal" min="0" placeholder="اكتب اللي عدّيته"></div>
+  </div>
+  <div class="note" id="cd_note"></div>
+  <div class="row" style="margin-top:10px">
+    <button id="cdTip" type="button" class="btn ghost sm" style="margin-top:0" hidden>سجّل الفرق تبس</button>
+    <button id="cdExp" type="button" class="btn ghost sm" style="margin-top:0" hidden>سجّل الفرق مصروف</button>
+  </div>
+  <button id="cdOk" type="button" class="btn sm" style="margin-top:10px">اعتمد العدّ ده (يبقى هو الأساس)</button>
+</div>
+
+<div class="card">
   <h2>⏰ ساعات الذروة</h2>
   <div class="note" id="hr_top" style="margin-top:0"></div>
   <div id="hr_chart" style="margin-top:10px"></div>
+  <div class="addrow" style="grid-template-columns:1fr auto;margin-top:10px">
+    <div><label for="hradd">نسيت تسجل ساعة أوردر؟ اختار ساعته</label><select id="hradd" style="width:100%;background:#121216;color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;font-family:inherit"></select></div>
+    <button id="hrBtn" type="button" class="btn add">+ ساعة</button>
+  </div>
   <div class="note" id="hr_note"></div>
 </div>
 
@@ -294,6 +320,17 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="line"><span>اتخصم من فلوس الشغل</span><b id="d_exp">0 ج</b></div>
 </div>
 
+<div id="quick" hidden>
+  <div class="qs">أوردرات النهارده</div>
+  <div class="qn" id="q_n">0</div>
+  <div class="qs" id="q_s"></div>
+  <div class="row"><button type="button" class="btn" id="q_cash">+1 كاش</button><button type="button" class="btn visa" id="q_visa">+1 فيزا</button></div>
+  <div class="row" style="margin-top:10px"><button type="button" class="btn q2" id="q_t5">+5 تبس</button><button type="button" class="btn q2" id="q_t10">+10 تبس</button></div>
+  <div class="row" style="margin-top:10px"><button type="button" class="btn ghost q2" id="q_undo" style="margin-top:0">↩ تراجع</button><button type="button" class="btn ghost q2" id="q_close" style="margin-top:0">رجوع</button></div>
+  <div class="qs" style="margin-top:16px" id="q_pocket"></div>
+</div>
+<div class="toast" id="toast" hidden><span id="toasttxt"></span><button type="button" id="toastundo">تراجع</button></div>
+
 <script>
 const IDS=['target','remov','expday','loan','workedov','pocket','fee','offer','cfee','minfloat','walletbal'];
 const $=i=>document.getElementById(i);
@@ -301,7 +338,7 @@ const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
 const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
 const j=x=>f(x)+' ج';
 const KEY='courier-calc-v1';
-let offset=null;let items=[{n:'الباقة (شهرية)',a:250,d:''},{n:'الهولدر',a:200,d:''},{n:'الأكل',a:205,d:''}];let log={};let tipsList=[];let wdList=[];const DK=/^\d{4}-\d{1,2}-\d{1,2}$/;const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0,p:0});
+let offset=null;let items=[{n:'الباقة (شهرية)',a:250,d:''},{n:'الهولدر',a:200,d:''},{n:'الأكل',a:205,d:''}];let log={};let tipsList=[];let wdList=[];let lastEst=0;const DK=/^\d{4}-\d{1,2}-\d{1,2}$/;const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0,p:0});
 function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;o._off=offset;o._items=items;o._tips=tipsList;o._wd=wdList;o.lit=$('lit').checked;o._log=log;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid;$('lit').checked=!!o.lit;if(Array.isArray(o._wd))wdList=o._wd.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a)).map(x=>({n:x.n,a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._tips))tipsList=o._tips.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(parseFloat(o.tips)>0)tipsList=[{d:'',a:parseFloat(o.tips)}];if(o._log&&typeof o._log==='object'){log={};for(const k in o._log){if(!DK.test(k))continue;const d=o._log[k]||{};const h={};if(d.h&&typeof d.h==='object')for(const q in d.h){const c=+d.h[q];if(/^\d{1,2}$/.test(q)&&+q<24&&c>0)h[q]=c}log[k]={t:+d.t||0,v:+d.v||0,n:+d.n||0,a:+d.a||0,p:+d.p||0,h}}}else migrate(o)}catch(e){}}
 function migrate(o){
@@ -415,7 +452,7 @@ function render(){
      $('w_note').textContent=Math.abs(dv)<1.5?'مطابق للمحفظة ✓ (فرق '+f(dv)+' ج)':dv>0?'المحفظة أكتر منك بـ '+f(dv)+' ج. غالبًا تاسك اتقبل أو أوردر ناسي تسجله.':'المحفظة أقل منك بـ '+f(-dv)+' ج. غالبًا خصم زيادة أو أوردر متسجل عندك وفاست مسجلوش.'}
    renderWd()}
   // خطة رد السلفة
-  const pocketNow=hasP?expected+offset:expected,minf=n('minfloat');
+  const pocketNow=hasP?expected+offset:expected;lastEst=pocketNow;const minf=n('minfloat');
   const canRepay=loan>0?Math.max(0,Math.min(loan,pocketNow-minf)):0;
   const needTo=loan>0?Math.max(0,loan+minf-pocketNow):0;
   const dailyCash=cashFee/worked-recurDay;
@@ -424,6 +461,11 @@ function render(){
   $('pl_days').textContent=loan<=0?'-':needTo<=0?'دلوقتي':dailyCash>0?Math.ceil(needTo/dailyCash)+' يوم':'-';
   $('pl_note').textContent=loan<=0?'مفيش سلفة عليك دلوقتي 👌':canRepay>0?'تقدر ترجع لحد '+j(canRepay)+' ويفضل معاك '+j(minf)+'. بعد ما ترجع دوس "تم" وهينقص من اللي عليك.':'لسه مينفعش ترجع حاجة من غير ما يقل اللي معاك عن '+j(minf)+'. كاش الأوردرات الجاية هيقرّبك (حوالي '+f(Math.max(0,dailyCash))+' ج في اليوم).';
   renderHist(target,recurDay);renderHours();
+  {const tk=dkey(),to=log[tk]||{};$('q_n').textContent=to.t||0;$('q_s').textContent='فاضل '+$('td_left').textContent+' من '+$('td_need').textContent+' المطلوبين';$('q_pocket').textContent='المفروض في جيبك: '+j(pocketNow)+' · تبس معاك '+j(tipsLeft)}
+  {const cv=$('cd').value.trim();if(cv===''){$('cd_note').textContent='عدّ اللي في جيبك واكتبه، وأنا أقارنه بالمفروض ('+j(pocketNow)+').';$('cdTip').hidden=true;$('cdExp').hidden=true}
+   else{const dv=n('cd')-pocketNow;
+     $('cd_note').textContent=Math.abs(dv)<0.5?'مظبوط 👌 مفيش فرق':dv>0?'معاك زيادة '+j(dv)+'. غالبًا تبس ناسيه.':'معاك ناقص '+j(-dv)+'. غالبًا مصروف ناسيه (أكل/مواصلات).';
+     $('cdTip').hidden=!(dv>=0.5);$('cdExp').hidden=!(dv<=-0.5)}}
   renderBackupNote();
   save();
 }
@@ -526,16 +568,19 @@ function addItem(){
 }
 function addTips(v){
   if(!(v>0))return;
-  tipsList.push({a:v,d:sel});render();
+  tipsList.push({a:v,d:sel});render();toast('اتسجل تبس '+f(v)+' ج',false);
 }
 function addTask(){day(sel).p=(day(sel).p||0)+1;hist.push('task');$('undo').disabled=false;render()}
 function taskOk(){const d=day(sel);if(!(d.p>0))return;d.p--;$('total').value=n('total')+1;$('visa').value=n('visa')+1;render()}
 function taskNo(){const d=day(sel);if(!(d.p>0))return;d.p--;render()}
+let toastT=null;
+function toast(t,canUndo){$('toasttxt').textContent=t;$('toastundo').hidden=!canUndo;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true},4500);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
 function bump(kind){
   $('total').value=n('total')+1;
   if(kind==='visa')$('visa').value=n('visa')+1;
   if(kind==='cash27')$('noOffer').value=n('noOffer')+1;
   rec();hist.push(kind);$('undo').disabled=false;render();
+  toast('اتسجل '+({cash:'كاش',visa:'فيزا',cash27:'كاش (27)'}[kind]||'')+' · أوردر رقم '+n('total')+' النهارده',true);
 }
 function undo(){
   const kind=hist.pop();if(!kind)return;
@@ -549,7 +594,8 @@ function undo(){
 $('addCash').addEventListener('click',()=>bump('cash'));
 $('addVisa').addEventListener('click',()=>bump('visa'));
 $('addCash27').addEventListener('click',()=>bump('cash27'));
-$('undo').addEventListener('click',undo);
+$('undo').addEventListener('click',()=>{undo();$('toast').hidden=true});
+$('toastundo').addEventListener('click',()=>{undo();$('toast').hidden=true});
 $('addTask').addEventListener('click',addTask);
 $('taskOk').addEventListener('click',taskOk);
 $('taskNo').addEventListener('click',taskNo);
@@ -598,6 +644,19 @@ function importBackup(file){if(!file)return;const r=new FileReader();r.onload=()
 $('bkCopy').addEventListener('click',copyBackup);
 $('bkPaste').addEventListener('click',()=>importText($('bkText').value));
 $('wdBtn').addEventListener('click',()=>{const a=parseFloat($('wdamt').value);if(!(a>0))return;wdList.push({a,d:dkey()});$('wdamt').value='';render()});
+function goToday(){writeDay();sel=dkey();hist.length=0;hhist.length=0;$('undo').disabled=true;day(sel);showDay();render()}
+$('quickOpen').addEventListener('click',()=>{goToday();$('quick').hidden=false;try{localStorage.setItem('courier-quick','1')}catch(e){}});
+$('q_close').addEventListener('click',()=>{$('quick').hidden=true;try{localStorage.removeItem('courier-quick')}catch(e){}});
+$('q_cash').addEventListener('click',()=>bump('cash'));
+$('q_visa').addEventListener('click',()=>bump('visa'));
+$('q_t5').addEventListener('click',()=>addTips(5));
+$('q_t10').addEventListener('click',()=>addTips(10));
+$('q_undo').addEventListener('click',()=>{undo();$('toast').hidden=true});
+$('cdTip').addEventListener('click',()=>{const dv=n('cd')-lastEst;if(dv>=0.5){tipsList.push({a:Math.round(dv*100)/100,d:sel});$('cd').value='';render();toast('اتسجل تبس '+f(dv)+' ج',false)}});
+$('cdExp').addEventListener('click',()=>{const dv=lastEst-n('cd');if(dv>=0.5){items.push({n:'فرق عدّ آخر اليوم',a:Math.round(dv*100)/100,d:sel});$('cd').value='';render();toast('اتسجل مصروف '+f(dv)+' ج',false)}});
+$('cdOk').addEventListener('click',()=>{if($('cd').value.trim()==='')return;$('pocket').value=$('cd').value;offset=null;$('cd').value='';render();toast('العدّ اتعتمد كأساس جديد',false)});
+(()=>{const s=$('hradd');for(let h=6;h<30;h++){const o=document.createElement('option');o.value=String(h%24);o.textContent=hLabel(h%24);s.appendChild(o)}})();
+$('hrBtn').addEventListener('click',()=>{const d=day(sel);d.h=d.h||{};const h=$('hradd').value;d.h[h]=(d.h[h]||0)+1;render();toast('اتسجل أوردر في ساعة '+hLabel(+h),false)});
 $('bkExport').addEventListener('click',exportBackup);
 $('bkFile').addEventListener('change',e=>{importBackup(e.target.files[0]);e.target.value=''});
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>addTips(parseFloat(b.dataset.tip))));
@@ -612,6 +671,15 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollDay()}
 window.addEventListener('focus',rollDay);
 setInterval(rollDay,60000);
 $('pocket').addEventListener('input',()=>{offset=null});
+try{
+  const a=new URLSearchParams(location.search).get('a');
+  if(a){writeDay();sel=dkey();day(sel);showDay();
+    if(a==='cash'||a==='visa'||a==='cash27')bump(a);
+    else if(a==='tip5')addTips(5);else if(a==='tip10')addTips(10);
+    else if(a==='quick'){$('quickOpen').click()}
+    history.replaceState(null,'',location.pathname)}
+  else if(localStorage.getItem('courier-quick')==='1'){sel=dkey();showDay();$('quick').hidden=false}
+}catch(e){}
 document.addEventListener('input',render);
 document.addEventListener('change',render);
 render();
