@@ -161,12 +161,13 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="line"><span>باقي لك</span><b id="remain">0 ج</b></div>
   <div class="line"><span>في إيدك دلوقتي (بتاعك)</span><b id="tg_hand">0 ج</b></div>
   <div class="line"><span>مستني في المحفظة (لازم يتسحب)</span><b id="tg_wallet">0 ج</b></div>
+  <div class="line"><span>مصاريف يومية محسوبة في التوقع</span><b id="tg_exp">0 ج</b></div>
   <div class="line"><span>أيام باقية</span><b id="days">0</b></div>
   <div class="line"><span>لازم يوميًا (صافي)</span><b id="perday">0 ج</b></div>
   <div class="line"><span>يعني أوردرات في اليوم</span><b id="ordday">0</b></div>
   <div class="line"><span>لو كملت بنفس المعدل هتوصل</span><b id="proj">0 ج</b></div>
   <div style="margin-top:10px"><span class="pill" id="status"></span></div>
-  <div class="note">التوقع بيحسب كسبك اليومي اللي فات، وبيخصم منه "مصاريف متوقعة يوميًا" لو كتبت رقم (الافتراضي 0). الباقة والهولدر والأكل اللي اتدفع مش بيتكرروا في التوقع.</div>
+  <div class="note">التوقع بيحسب كسبك اليومي اللي فات، وبيخصم منه مصاريفك اليومية المتوقعة (بتتحسب تلقائي من مصاريفك المسجلة بتاريخ، أو اكتب رقمك في خانة "مصاريف متوقعة يوميًا"). التبس الجاية مش محسوبة، فده توقع متحفّظ. الباقة والهولدر والأكل اللي اتدفع مش بيتكرروا في التوقع.</div>
 </div>
 
 <div class="card">
@@ -187,7 +188,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="note" id="spsum"></div>
   <div style="height:12px"></div>
   <div class="row">
-    <div><label for="expday">مصاريف متوقعة يوميًا (للتوقع)</label><input autocomplete="off" id="expday" type="number" inputmode="numeric" min="0" value="0"></div>
+    <div><label for="expday">مصاريف متوقعة يوميًا (للتوقع)</label><input autocomplete="off" id="expday" type="number" inputmode="numeric" min="0" placeholder="تلقائي"></div>
   </div>
   <div class="row">
     <div><label for="loan">السلفة من صاحبك</label><input autocomplete="off" id="loan" type="number" inputmode="numeric" min="0" value="300"></div>
@@ -427,7 +428,14 @@ function render(){
   $('tg_hand').textContent=j(mine+tipsLeft+wdSum);$('tg_wallet').textContent=j(inapp-wdSum);
   $('bar').style.width=Math.min(100,pct)+'%';
   $('pct').textContent=f(pct)+'%';$('remain').textContent=j(remain);$('days').textContent=f(rem);
-  const recurDay=n('expday'),perDay=rem>0?remain/rem:remain;
+  const dated=items.filter(x=>x.d),dts=dated.map(x=>x.d.split('-').map(Number)).map(p=>new Date(p[0],p[1]-1,p[2]).getTime());
+  const nowD=new Date(),span=dts.length?Math.max(1,Math.round((new Date(nowD.getFullYear(),nowD.getMonth(),nowD.getDate()).getTime()-Math.min(...dts))/864e5)+1):1;
+  const autoExp=dated.length?dated.reduce((a,x)=>a+x.a,0)/span:0;
+  const manExp=$('expday').value.trim()===''||n('expday')===0?null:n('expday');
+  const recurDay=manExp===null?autoExp:manExp;
+  $('expday').placeholder='تلقائي: '+f(Math.round(autoExp));
+  $('tg_exp').textContent=j(recurDay)+(manExp===null?' (تلقائي)':'');
+  const perDay=rem>0?remain/rem:remain;
   const unit=fee+offer-cfee;
   $('perday').textContent=j(perDay);
   $('ordday').textContent=unit>0?Math.ceil((perDay+recurDay)/unit):0;
