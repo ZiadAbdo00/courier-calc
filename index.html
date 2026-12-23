@@ -167,6 +167,17 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="line"><span>يعني أوردرات في اليوم (شاملة مصاريفك اليومية)</span><b id="ordday">0</b></div>
   <div class="line"><span>لو كملت بنفس المعدل هتوصل</span><b id="proj">0 ج</b></div>
   <div style="margin-top:10px"><span class="pill" id="status"></span></div>
+  <div style="margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#17171b">
+    <div style="font-weight:700;margin-bottom:8px">💸 لو صرفت مبلغ، إيه اللي هيحصل؟</div>
+    <label for="sp">المبلغ اللي هتصرفه (ج)</label>
+    <input autocomplete="off" id="sp" type="number" inputmode="decimal" min="0" placeholder="مثلًا 50">
+    <div class="line"><span>التوقع بعد المصروف</span><b id="sp_proj">-</b></div>
+    <div class="line"><span>الفرق عن التارجت</span><b id="sp_gap">-</b></div>
+    <div class="line"><span>النسبة بعد المصروف</span><b id="sp_pct">-</b></div>
+    <div class="line"><span>أوردرات تعوّضه</span><b id="sp_ord">-</b></div>
+    <div class="line"><span>تقدر تصرف من غير ما يتأثر التارجت</span><b id="sp_free">0 ج</b></div>
+    <div class="note" id="sp_note" style="margin-top:6px"></div>
+  </div>
   <div class="note">التوقع = اللي معاك دلوقتي (بعد كل مصاريفك المسجلة) + كسبك اليومي المعتاد × الأيام الباقية. مفيش مصاريف مفترضة للأيام الجاية، وأي مصروف تسجله بيخصم من التوقع جنيه بجنيه. لو عايز تفترض مصروف يومي اكتبه في خانة "مصاريف متوقعة يوميًا".</div>
 </div>
 
@@ -214,15 +225,6 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
       <div><label for="cfee">رسوم الشركة المخصومة على كل أوردر (ج)</label><input autocomplete="off" id="cfee" type="number" inputmode="decimal" min="0" value="7"></div>
     </div>
   </details>
-</div>
-
-<div class="card">
-  <h2>💸 أقدر أصرف كام؟</h2>
-  <div class="line"><span>الفايض عن التارجت (بنفس معدلك)</span><b id="sp_free">0 ج</b></div>
-  <div class="row" style="margin-top:10px">
-    <div><label for="sp">عايز تصرف (ج)</label><input autocomplete="off" id="sp" type="number" inputmode="decimal" min="0" placeholder="مثلًا 60"></div>
-  </div>
-  <div class="note" id="sp_note"></div>
 </div>
 
 <div class="card">
@@ -475,12 +477,17 @@ function render(){
    $('td_need').textContent=need;$('td_done').textContent=tOrd;$('td_left').textContent=left;
    $('td_bar').style.width=(need>0?Math.min(100,tOrd/need*100):100)+'%';
    $('td_note').textContent=target-haveBefore<=0?'وصلت التارجت كله ✓':left>0?'فاضل '+left+' أوردر النهارده (حوالي '+f(left*unit)+' ج صافي) عشان تمشي على الخطة':'خلّصت هدف النهارده ✓ أي أوردر زيادة بيريّحك بكرة'}
-  // أقدر أصرف كام
+  // لو صرفت مبلغ
   {const free=Math.max(0,projection-target);$('sp_free').textContent=j(free);
    const sv=$('sp').value.trim();
-   if(sv===''){$('sp_note').textContent=projection>=target?'بنفس معدلك هتوصل '+j(projection)+'، يعني تقدر تصرف لحد '+j(free)+' من غير ما توقع الخطة.':'بنفس معدلك هتوصل '+j(projection)+' بس، ناقصك '+j(target-projection)+'. أي مصروف زيادة بيبعّدك عن التارجت.'}
-   else{const x=n('sp'),p=projection-x;
-     $('sp_note').textContent=p>=target?'تمام، تصرفها وتفضل ماشي على الخطة (هتوصل '+j(p)+').':'هتوصل '+j(p)+' بدل '+j(projection)+'. ناقصك '+j(target-p)+(unit>0?'، يعني محتاج '+Math.ceil(x/unit)+' أوردر زيادة تعوّض المصروف ده.':'.')}}
+   if(sv===''){['sp_proj','sp_gap','sp_pct','sp_ord'].forEach(i=>$(i).textContent='-');
+     $('sp_note').textContent='اكتب المبلغ وهتشوف التوقع والنسبة بعده. (التوقع دلوقتي '+j(projection)+')'}
+   else{const x=n('sp'),p=projection-x,gap=p-target;
+     $('sp_proj').textContent=j(p)+' (كان '+j(projection)+')';
+     $('sp_gap').textContent=gap>=0?'زيادة '+j(gap)+' ✓':'ناقص '+j(-gap);
+     $('sp_pct').textContent=f(target>0?Math.max(0,have-x)/target*100:0)+'% (كانت '+f(pct)+'%)';
+     $('sp_ord').textContent=unit>0?Math.ceil(x/unit)+' أوردر':'-';
+     $('sp_note').textContent=x<=0?'':gap>=0?'تمام، تصرفها وتفضل ماشي على التارجت.':'المصروف ده يبعّدك عن التارجت، ولازم تعوّضه بـ'+Math.ceil(x/unit)+' أوردر زيادة. وده من غير ما تسجله لسه، سجّله في المصاريف لو صرفته فعلًا.'}}
   // ماذا لو
   {const proj=x=>Wb+x*unit*Wr-recurDay*Wr,wk=Object.keys(log).filter(k=>log[k].t>0),avgO=wk.length?Math.round(wk.reduce((a,k)=>a+log[k].t,0)/wk.length):0;
    const verdict=x=>{const p=proj(x);return p>=target?'وصلت ✓ (+'+f(p-target)+')':'ناقص '+f(target-p)};
