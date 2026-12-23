@@ -167,7 +167,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="line"><span>يعني أوردرات في اليوم</span><b id="ordday">0</b></div>
   <div class="line"><span>لو كملت بنفس المعدل هتوصل</span><b id="proj">0 ج</b></div>
   <div style="margin-top:10px"><span class="pill" id="status"></span></div>
-  <div class="note">التوقع بيحسب كسبك اليومي اللي فات، وبيخصم منه مصاريفك اليومية المتوقعة (بتتحسب تلقائي من مصاريفك المسجلة بتاريخ، أو اكتب رقمك في خانة "مصاريف متوقعة يوميًا"). التبس الجاية مش محسوبة، فده توقع متحفّظ. الباقة والهولدر والأكل اللي اتدفع مش بيتكرروا في التوقع.</div>
+  <div class="note">التوقع بيحسب كسبك اليومي اللي فات، وبيخصم منه مصاريفك اليومية المتوقعة (بتتحسب تلقائي من المعتاد في الأيام اللي فاتت، ومصروف النهارده بيتخصم كامل جنيه بجنيه، أو اكتب رقمك في خانة "مصاريف متوقعة يوميًا"). التبس الجاية مش محسوبة، فده توقع متحفّظ. الباقة والهولدر والأكل اللي اتدفع مش بيتكرروا في التوقع.</div>
 </div>
 
 <div class="card">
@@ -441,9 +441,12 @@ function render(){
   $('tg_hand').textContent=j(mine+tipsLeft+wdSum);$('tg_wallet').textContent=j(inapp-wdSum);
   $('bar').style.width=Math.min(100,pct)+'%';
   $('pct').textContent=f(pct)+'%';$('remain').textContent=j(remain);$('days').textContent=f(rem);
-  const dated=items.filter(x=>x.d),dts=dated.map(x=>x.d.split('-').map(Number)).map(p=>new Date(p[0],p[1]-1,p[2]).getTime());
-  const nowD=new Date(),span=dts.length?Math.max(1,Math.round((new Date(nowD.getFullYear(),nowD.getMonth(),nowD.getDate()).getTime()-Math.min(...dts))/864e5)+1):1;
-  const autoExp=dated.length?dated.reduce((a,x)=>a+x.a,0)/span:0;
+  const tk0=dkey(),nowD=new Date(),todayT=new Date(nowD.getFullYear(),nowD.getMonth(),nowD.getDate()).getTime();
+  const past=items.filter(x=>x.d&&x.d!==tk0);
+  let autoExp=0;
+  if(past.length){const byDay={};let minT=1e15;past.forEach(x=>{const p=x.d.split('-').map(Number),t=new Date(p[0],p[1]-1,p[2]).getTime();byDay[t]=(byDay[t]||0)+x.a;if(t<minT)minT=t});
+    const arr=[];for(let t=minT;t<todayT;t+=864e5)arr.push(byDay[t]||0);
+    if(arr.length){arr.sort((a,b)=>a-b);autoExp=arr.length>=3?(arr.length%2?arr[(arr.length-1)/2]:(arr[arr.length/2-1]+arr[arr.length/2])/2):arr.reduce((a,b)=>a+b,0)/arr.length}}
   const manExp=$('expday').value.trim()===''||n('expday')===0?null:n('expday');
   const recurDay=manExp===null?autoExp:manExp;
   $('expday').placeholder='تلقائي: '+f(Math.round(autoExp));
