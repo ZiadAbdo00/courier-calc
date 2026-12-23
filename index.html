@@ -163,8 +163,8 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="line"><span>مستني في المحفظة (لازم يتسحب)</span><b id="tg_wallet">0 ج</b></div>
   <div class="line"><span>مصاريف يومية محسوبة في التوقع</span><b id="tg_exp">0 ج</b></div>
   <div class="line"><span>أيام باقية</span><b id="days">0</b></div>
-  <div class="line"><span>لازم يوميًا (صافي)</span><b id="perday">0 ج</b></div>
-  <div class="line"><span>يعني أوردرات في اليوم</span><b id="ordday">0</b></div>
+  <div class="line"><span>لازم يفضل لك يوميًا بعد المصاريف</span><b id="perday">0 ج</b></div>
+  <div class="line"><span>يعني أوردرات في اليوم (شاملة مصاريفك اليومية)</span><b id="ordday">0</b></div>
   <div class="line"><span>لو كملت بنفس المعدل هتوصل</span><b id="proj">0 ج</b></div>
   <div style="margin-top:10px"><span class="pill" id="status"></span></div>
   <div class="note">التوقع بيحسب كسبك اليومي اللي فات، وبيخصم منه مصاريفك اليومية المتوقعة (بتتحسب تلقائي من المعتاد في الأيام اللي فاتت، ومصروف النهارده بيتخصم كامل جنيه بجنيه، أو اكتب رقمك في خانة "مصاريف متوقعة يوميًا"). التبس الجاية مش محسوبة، فده توقع متحفّظ. الباقة والهولدر والأكل اللي اتدفع مش بيتكرروا في التوقع.</div>
@@ -468,7 +468,7 @@ function render(){
   // تارجت النهارده
   {const tk=dkey(),td=log[tk]||{},tOrd=Math.max(0,td.t||0),now=new Date(),lastD=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
    const remIncl=$('remov').value.trim()===''?Math.max(1,lastD-now.getDate()+1):Math.max(1,n('remov'));
-   const haveBefore=have-tOrd*unit,dayGoal=Math.max(0,target-haveBefore)/remIncl,need=unit>0?Math.ceil(dayGoal/unit):0,left=Math.max(0,need-tOrd);
+   const haveBefore=have-tOrd*unit,dayGoal=Math.max(0,target-haveBefore)/remIncl+recurDay,need=unit>0?Math.ceil(dayGoal/unit):0,left=Math.max(0,need-tOrd);
    Wb=haveBefore;Wr=remIncl;
    $('td_need').textContent=need;$('td_done').textContent=tOrd;$('td_left').textContent=left;
    $('td_bar').style.width=(need>0?Math.min(100,tOrd/need*100):100)+'%';
