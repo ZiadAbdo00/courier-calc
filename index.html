@@ -143,7 +143,6 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 <div class="tiles">
   <div class="tile"><div class="k">ملكك في الجيب</div><div class="v" id="mine">0</div><div class="s">كاش الـ20 − المصاريف</div></div>
   <div class="tile am"><div class="k">ليك في الابلكيشن</div><div class="v" id="inapp">0</div><div class="s" id="inappsub">فيزا + عروض</div></div>
-  <div class="tile rd"><div class="k">عليك لصاحبك</div><div class="v" id="owed">0</div><div class="s" id="owedsub"></div></div>
   <div class="tile"><div class="k">المفروض في جيبك</div><div class="v" id="expected">0</div><div class="s" id="expectedsub"></div></div>
   <div class="tile full"><div class="k">💰 التبس معاك (صرّفه براحتك)</div><div class="v" id="tipsleft" style="color:var(--gr)">0</div><div class="s" id="tipssub">مش داخل في فلوس الشغل ولا التارجت</div></div>
   <div class="tile full" id="difftile" hidden><div class="k">💵 معاك في جيبك دلوقتي (بيزيد لوحده)</div><div class="v" id="diff">0</div><div class="s" id="diffsub"></div></div>
@@ -155,8 +154,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
     <div><label for="target">التارجت (صافي)</label><input autocomplete="off" id="target" type="number" inputmode="numeric" min="0" value="5500"></div>
     <div><label for="remov">أيام الشغل الباقية (تلقائي)</label><input autocomplete="off" id="remov" type="number" inputmode="numeric" min="0" placeholder="تلقائي"></div>
   </div>
-    <label class="chk"><input autocomplete="off" id="lit" type="checkbox"> رد السلفة من التارجت (يزوّد التارجت بقيمة اللي عليك)</label>
-  <div class="bar"><i id="bar"></i></div>
+      <div class="bar"><i id="bar"></i></div>
   <div class="line"><span>وصلت لـ</span><b id="pct">0%</b></div>
   <div class="line"><span>باقي لك</span><b id="remain">0 ج</b></div>
   <div class="line"><span>معاك دلوقتي (كاش + اللي اتحوّل لحسابك)</span><b id="tg_hand">0 ج</b></div>
@@ -202,10 +200,8 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
     <div><label for="expday">مصاريف متوقعة يوميًا (للتوقع)</label><input autocomplete="off" id="expday" type="number" inputmode="numeric" min="0" placeholder="تلقائي"></div>
   </div>
   <div class="row">
-    <div><label for="loan">السلفة من صاحبك</label><input autocomplete="off" id="loan" type="number" inputmode="numeric" min="0" value="300"></div>
     <div><label for="workedov">أيام الشغل اللي فاتت (تلقائي)</label><input autocomplete="off" id="workedov" type="number" inputmode="numeric" min="1" placeholder="تلقائي"></div>
   </div>
-  <label class="chk"><input autocomplete="off" id="repaid" type="checkbox"> رجعت السلفة لصاحبي</label>
   <div class="row" style="margin-top:12px">
     <div><label for="pocket">آخر عدّ لجيبي (اختياري)</label><input autocomplete="off" id="pocket" type="number" inputmode="numeric" min="0" placeholder="اختياري"></div>
   </div>
@@ -270,24 +266,6 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
     <div><label for="walletbal">رصيد المحفظة في ابلكيشن فاست (اختياري)</label><input autocomplete="off" id="walletbal" type="number" inputmode="decimal" placeholder="اكتب الرصيد اللي ظاهرلك"></div>
   </div>
   <div class="note" id="w_note"></div>
-</div>
-
-<div class="card">
-  <h2>🤝 خطة رد السلفة</h2>
-  <div class="line"><span>معاك في جيبك (تقدير)</span><b id="pl_pocket">0 ج</b></div>
-  <div class="line"><span>لازم يفضل معاك (لشراء المطاعم)</span><b id="pl_min">0 ج</b></div>
-  <div class="line"><span>تقدر ترجع لصاحبك دلوقتي</span><b id="pl_can" style="color:var(--gr)">0 ج</b></div>
-  <div class="line"><span>ترجع السلفة كلها لما جيبك يوصل</span><b id="pl_all">0 ج</b></div>
-  <div class="line"><span>ناقص لحد ما توصل</span><b id="pl_need">0 ج</b></div>
-  <div class="line"><span>تقريبًا بعد</span><b id="pl_days">-</b></div>
-  <div class="row" style="margin-top:12px">
-    <div><label for="minfloat">أقل فلوس تفضل معاك (ج)</label><input autocomplete="off" id="minfloat" type="number" inputmode="numeric" min="0" value="500"></div>
-  </div>
-  <div class="addrow" style="grid-template-columns:1fr auto">
-    <div><label for="repay">رجّعت لصاحبي مبلغ</label><input autocomplete="off" id="repay" type="number" inputmode="numeric" min="0" placeholder="مثلًا 100"></div>
-    <button id="repayBtn" type="button" class="btn add">تم</button>
-  </div>
-  <div class="note" id="pl_note"></div>
 </div>
 
 <div class="card">
@@ -364,15 +342,15 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 <div class="toast" id="toast" hidden><span id="toasttxt"></span><button type="button" id="toastundo">تراجع</button></div>
 
 <script>
-const IDS=['target','remov','expday','loan','workedov','pocket','fee','offer','cfee','minfloat','walletbal','pcut'];
+const IDS=['target','remov','expday','workedov','pocket','fee','offer','cfee','walletbal','pcut'];
 const $=i=>document.getElementById(i);
 const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
 const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
 const j=x=>f(x)+' ج';
 const KEY='courier-calc-v1';
 let offset=null;let items=[{n:'الباقة (شهرية)',a:250,d:''},{n:'الهولدر',a:200,d:''},{n:'الأكل',a:205,d:''}];let log={};let tipsList=[];let wdList=[];let lastEst=0;const DK=/^\d{4}-\d{1,2}-\d{1,2}$/;const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0,p:0});
-function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.repaid=$('repaid').checked;o._off=offset;o._items=items;o._tips=tipsList;o._wd=wdList;o.lit=$('lit').checked;o.wdc=$('wdc').checked;o._log=log;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('repaid').checked=!!o.repaid;$('lit').checked=!!o.lit;$('wdc').checked=!!o.wdc;if(Array.isArray(o._wd))wdList=o._wd.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a)).map(x=>({n:x.n,a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._tips))tipsList=o._tips.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(parseFloat(o.tips)>0)tipsList=[{d:'',a:parseFloat(o.tips)}];if(o._log&&typeof o._log==='object'){log={};for(const k in o._log){if(!DK.test(k))continue;const d=o._log[k]||{};const h={};if(d.h&&typeof d.h==='object')for(const q in d.h){const c=+d.h[q];if(/^\d{1,2}$/.test(q)&&+q<24&&c>0)h[q]=c}log[k]={t:+d.t||0,v:+d.v||0,n:+d.n||0,a:+d.a||0,p:+d.p||0,h}}}else migrate(o)}catch(e){}}
+function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o._off=offset;o._items=items;o._tips=tipsList;o._wd=wdList;o.wdc=$('wdc').checked;o._log=log;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('wdc').checked=!!o.wdc;if(Array.isArray(o._wd))wdList=o._wd.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a)).map(x=>({n:x.n,a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._tips))tipsList=o._tips.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(parseFloat(o.tips)>0)tipsList=[{d:'',a:parseFloat(o.tips)}];if(o._log&&typeof o._log==='object'){log={};for(const k in o._log){if(!DK.test(k))continue;const d=o._log[k]||{};const h={};if(d.h&&typeof d.h==='object')for(const q in d.h){const c=+d.h[q];if(/^\d{1,2}$/.test(q)&&+q<24&&c>0)h[q]=c}log[k]={t:+d.t||0,v:+d.v||0,n:+d.n||0,a:+d.a||0,p:+d.p||0,h}}}else migrate(o)}catch(e){}}
 function migrate(o){
   // أيام اتسجلت قبل ما الحاسبة تحفظ كل يوم لوحده
   const past={'2026-12-15':[19,6],'2026-12-16':[15,5],'2026-12-17':[12,5],'2026-12-18':[16,4]};
@@ -415,7 +393,7 @@ function render(){
   renderItems();renderTips();
   const spent=items.reduce((a,x)=>a+x.a,0),tipsIn=tipsList.reduce((a,x)=>a+x.a,0),fromTips=Math.min(tipsIn,spent),exp=spent-fromTips;
   $('spsum').textContent='إجمالي اللي صرفته '+j(spent)+' ← من التبس '+j(fromTips)+' + من فلوس جيبك '+j(exp);
-  const fees=(total+pend)*cfee,net=gross-fees-exp,repaid=$('repaid').checked,loan=repaid?0:n('loan');
+  const fees=(total+pend)*cfee,net=gross-fees-exp,loan=0;
   const tipsLeft=tipsIn-fromTips;
   const wdSum=wdList.reduce((a,x)=>a+x.a,0),mine=cashFee-exp,inapp=visaFee+offers-fees,expected=mine+loan+tipsLeft+($('wdc').checked?wdSum:0);
   $('tipsleft').textContent=j(tipsLeft);
@@ -425,10 +403,8 @@ function render(){
   $('mine').textContent=j(mine);
   $('inapp').textContent=j(inapp);
   $('inappsub').textContent='فيزا '+f(visaFee)+' + عروض '+f(offers)+' − رسوم شركة '+f(fees)+(pend?' · +'+f(pend*(fee+offer))+' مستني مراجعة':'');
-  $('owed').textContent=j(loan);
-  $('owedsub').textContent=repaid?'رجعتها خلاص':'لسه مرجعتهاش';
   $('expected').textContent=j(expected);
-  $('expectedsub').textContent=(repaid?'ملكك':'ملكك + السلفة')+(tipsIn?' + التبس':'');
+  $('expectedsub').textContent='ملكك'+(tipsIn?' + التبس':'');
   const hasP=$('pocket').value.trim()!=='';
   if(!hasP)offset=null;else if(offset===null)offset=n('pocket')-expected;
   $('difftile').hidden=!hasP;
@@ -440,7 +416,7 @@ function render(){
   const tk=dkey(),nowT=new Date(),lastD=new Date(nowT.getFullYear(),nowT.getMonth()+1,0).getDate();
   const remAuto=Math.max(1,lastD-nowT.getDate()+1);
   $('remov').placeholder='تلقائي: '+remAuto;$('workedov').placeholder='تلقائي';
-  const target=n('target')+($('lit').checked?loan:0);
+  const target=n('target');
   const remIncl=$('remov').value.trim()===''?remAuto:Math.max(1,n('remov'));
   // متوسطات الأيام الكاملة (من غير النهارده لأنه لسه ماخلصش)
   const dayNet=d=>{const t=Math.max(0,d.t||0);return t*(fee+offer)-(t+(d.p||0))*cfee};
@@ -519,15 +495,7 @@ function render(){
    else{const dv=n('walletbal')-expW;
      $('w_note').textContent=Math.abs(dv)<1.5?'مطابق للمحفظة ✓ (فرق '+f(dv)+' ج)':dv>0?'المحفظة أكتر منك بـ '+f(dv)+' ج. غالبًا تاسك اتقبل أو أوردر ناسي تسجله.':'المحفظة أقل منك بـ '+f(-dv)+' ج. غالبًا خصم زيادة أو أوردر متسجل عندك وفاست مسجلوش.'}
    renderWd()}
-  // خطة رد السلفة
-  const pocketNow=hasP?expected+offset:expected;lastEst=pocketNow;const minf=n('minfloat');
-  const canRepay=loan>0?Math.max(0,Math.min(loan,pocketNow-minf)):0;
-  const needTo=loan>0?Math.max(0,loan+minf-pocketNow):0;
-  const dailyCash=avgCash-recurDay;
-  $('pl_pocket').textContent=j(pocketNow);$('pl_min').textContent=j(minf);$('pl_can').textContent=j(canRepay);
-  $('pl_all').textContent=loan>0?j(loan+minf):'-';$('pl_need').textContent=loan>0?j(needTo):'-';
-  $('pl_days').textContent=loan<=0?'-':needTo<=0?'دلوقتي':dailyCash>0?Math.ceil(needTo/dailyCash)+' يوم':'-';
-  $('pl_note').textContent=loan<=0?'مفيش سلفة عليك دلوقتي 👌':canRepay>0?'تقدر ترجع لحد '+j(canRepay)+' ويفضل معاك '+j(minf)+'. بعد ما ترجع دوس "تم" وهينقص من اللي عليك.':'لسه مينفعش ترجع حاجة من غير ما يقل اللي معاك عن '+j(minf)+'. كاش الأوردرات الجاية هيقرّبك (حوالي '+f(Math.max(0,dailyCash))+' ج في اليوم).';
+  const pocketNow=hasP?expected+offset:expected;lastEst=pocketNow;
   renderHist(target,recurDay);renderHours();renderWeek();
   {const tk=dkey(),to=log[tk]||{};$('q_n').textContent=to.t||0;$('q_s').textContent='فاضل '+$('td_left').textContent+' من '+$('td_need').textContent+' المطلوبين';$('q_pocket').textContent='المفروض في جيبك: '+j(pocketNow)+' · تبس معاك '+j(tipsLeft)}
   {const cv=$('cd').value.trim();if(cv===''){$('cd_note').textContent='عدّ اللي في جيبك واكتبه، وأنا أقارنه بالمفروض ('+j(pocketNow)+').';$('cdTip').hidden=true;$('cdExp').hidden=true}
@@ -687,7 +655,6 @@ $('addTask').addEventListener('click',addTask);
 $('taskOk').addEventListener('click',taskOk);
 $('taskNo').addEventListener('click',taskNo);
 $('addItem').addEventListener('click',addItem);
-$('repayBtn').addEventListener('click',()=>{const a=parseFloat($('repay').value);if(!(a>0))return;$('loan').value=Math.max(0,n('loan')-a);$('repay').value='';render()});
 const LB='courier-lastbackup';
 function renderBackupNote(){
   let t=0;try{t=+localStorage.getItem(LB)||0}catch(e){}
