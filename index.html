@@ -25,7 +25,7 @@ input[type=number]:focus,input[type=text]:focus{outline:2px solid #6b7cff;border
 .row+.row{margin-top:10px}
 .hero{background:var(--grbg);border-color:#1f4d31}
 .hero .k{color:var(--gr);font-size:14px}
-.hero .v{font-size:38px;font-weight:800;color:var(--gr)}
+.hero .v{font-size:32px;font-weight:800;color:var(--gr)}
 .hero .s{font-size:13px;color:#86d9a5}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .tile{border-radius:16px;padding:12px;border:1px solid var(--line);background:var(--card)}
@@ -56,6 +56,35 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 .item .nm{flex:1;overflow-wrap:anywhere}
 .item b{font-variant-numeric:tabular-nums}
 .item .x{background:none;border:0;color:var(--rd);font-size:22px;padding:0 6px;cursor:pointer}
+.daybar{scrollbar-width:none}.daybar::-webkit-scrollbar{display:none}
+.cnt{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;text-align:center;margin-bottom:12px}
+.cnt>div{background:#121216;border:1px solid var(--line);border-radius:14px;padding:8px 4px}
+.cnt .k{font-size:12px;color:var(--mu)}
+.cnt input{background:none!important;border:0!important;text-align:center;font-size:34px!important;padding:0!important;height:42px;color:var(--tx)}
+.cnt input:focus{outline:2px solid #6b7cff;border-radius:10px}
+.cnt .cv{font-size:34px;font-weight:800;line-height:42px;color:var(--gr);font-variant-numeric:tabular-nums}
+.bigbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bigbtns .btn{padding:24px 8px;font-size:24px;border-radius:18px}
+.minibtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.minibtns .btn{margin:0;padding:11px 4px;font-size:13px;font-weight:700;border-radius:12px;line-height:1.3}
+.tipsrow{display:grid;grid-template-columns:repeat(3,.75fr) 1.6fr auto;gap:6px;margin-top:8px;align-items:stretch}
+.tipsrow .chip{padding:10px 0;font-size:16px;margin:0}
+.tipsrow input{padding:8px 10px;font-size:16px;min-width:0}
+.tipsrow .btn{padding:8px 12px;font-size:15px}
+.tdline{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}
+.tdline .k{font-size:12px;color:var(--mu)}.tdline b{font-size:22px;font-variant-numeric:tabular-nums}
+details.card>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;color:var(--tx);cursor:pointer;min-height:26px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:'▾';color:var(--mu);font-size:16px}
+details.card[open]>summary::after{content:'▴'}
+details.card[open]>summary{margin-bottom:10px}
+.hero2{text-align:center;background:#16181f}
+.hero2 .k{font-size:14px;color:var(--mu)}
+.hero2 .v{font-size:46px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.hero2 .bar{margin:12px 0 4px}.hero2 .pill{margin-top:6px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;text-align:center}
+.kp>div{background:#121216;border:1px solid var(--line);border-radius:12px;padding:8px 2px}
+.kp .k{font-size:11px;color:var(--mu)}.kp b{display:block;font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums}
 .exhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
 .exhead h2{margin:0}.extot{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
 .exchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
@@ -115,16 +144,20 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 <section class="tab" id="tab_today" hidden>
 <div class="card">
   <div class="daybar" id="daybar"></div>
-  <div class="row">
-    <div><label for="total">أوردرات اليوم</label><input autocomplete="off" id="total" type="number" inputmode="numeric" min="0" placeholder="0"></div>
-    <div><label for="visa">منهم فيزا</label><input autocomplete="off" id="visa" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+  <div class="cnt">
+    <div><div class="k">أوردرات اليوم</div><input autocomplete="off" id="total" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="أوردرات اليوم"></div>
+    <div><div class="k">فيزا</div><input autocomplete="off" id="visa" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="منهم فيزا" style="color:var(--am)"></div>
+    <div><div class="k">كاش</div><div class="cv" id="cashcnt">0</div></div>
   </div>
-  <div class="row" style="margin-top:10px">
+  <div class="bigbtns">
     <button id="addCash" type="button" class="btn">+1 كاش</button>
     <button id="addVisa" type="button" class="btn visa">+1 فيزا</button>
   </div>
-  <button id="addCash27" type="button" class="btn ghost" style="color:var(--gr)">+1 كاش دفع 27 كلهم (من غير عرض)</button>
-  <button id="addTask" type="button" class="btn ghost" style="color:var(--am)">+1 تاسك قيد المراجعة (مش محسوب لسه)</button>
+  <div class="minibtns">
+    <button id="undo" type="button" class="btn ghost" disabled>↩ تراجع</button>
+    <button id="addCash27" type="button" class="btn ghost" style="color:var(--gr)">كاش 27<br>(من غير عرض)</button>
+    <button id="addTask" type="button" class="btn ghost" style="color:var(--am)">+1 تاسك<br>قيد المراجعة</button>
+  </div>
   <div id="taskbox" class="taskbox" hidden>
     <div id="tasktxt"></div>
     <div class="row">
@@ -132,16 +165,13 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
       <button id="taskNo" type="button" class="btn ghost" style="margin-top:0">اترفض ✕</button>
     </div>
   </div>
-  <button id="undo" type="button" class="btn ghost" disabled>↩ تراجع عن آخر أوردر</button>
   <div style="margin-top:14px;font-size:13px;color:var(--mu)">💰 جالك تبس؟</div>
-  <div class="chips">
+  <div class="tipsrow">
     <button type="button" class="chip" data-tip="5">+5</button>
     <button type="button" class="chip" data-tip="10">+10</button>
     <button type="button" class="chip" data-tip="20">+20</button>
-  </div>
-  <div class="addrow" style="grid-template-columns:1fr auto">
-    <div><label for="newtip">مبلغ تاني</label><input autocomplete="off" id="newtip" type="number" inputmode="decimal" min="0" placeholder="مثلًا 12"></div>
-    <button id="addTip" type="button" class="btn add">+ تبس</button>
+    <input autocomplete="off" id="newtip" type="number" inputmode="decimal" min="0" placeholder="تبس تاني" aria-label="مبلغ تبس تاني">
+    <button id="addTip" type="button" class="btn add">+</button>
   </div>
   <details style="margin-top:12px"><summary>تصحيحات اليوم (أوردر من غير عرض / فرق كاش)</summary>
   <div class="row" style="margin-top:10px">
@@ -153,16 +183,16 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="note">لو أوردر كاش دفع توصيل مختلف عن 20 أو 27 (مثلًا 5)، اكتب الفرق هنا. ممكن تقارن بخانة "كاش" في تقرير أوردراتي.</div>
   </details>
   <div class="note" id="allsum"></div>
-  <div class="note">الأرقام بتتسجل على اليوم المختار فوق، والأيام اللي عدّت محفوظة لوحدها. زرار الفيزا بيزوّد الفيزا كمان.</div>
 </div>
 
 <div class="card">
-  <h2>🎯 النهارده</h2>
-  <div class="line"><span>المطلوب النهارده (أوردرات)</span><b id="td_need">0</b></div>
-  <div class="line"><span>عملت لحد دلوقتي</span><b id="td_done">0</b></div>
-  <div class="line"><span>فاضل</span><b id="td_left" style="color:var(--gr)">0</b></div>
+  <div class="tdline">
+    <div><div class="k">المطلوب النهارده</div><b id="td_need">0</b></div>
+    <div><div class="k">عملت</div><b id="td_done">0</b></div>
+    <div><div class="k">فاضل</div><b id="td_left" style="color:var(--gr)">0</b></div>
+  </div>
   <div class="bar"><i id="td_bar"></i></div>
-  <div class="note" id="td_note" style="margin-top:8px"></div>
+  <div class="note" id="td_note" style="margin-top:0"></div>
 </div>
 
 <div class="card hero">
@@ -172,61 +202,67 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 </div>
 
 <div class="tiles">
-  <div class="tile"><div class="k">ملكك في الجيب</div><div class="v" id="mine">0</div><div class="s">كاش الـ20 − المصاريف</div></div>
-  <div class="tile am"><div class="k">ليك في الابلكيشن</div><div class="v" id="inapp">0</div><div class="s" id="inappsub">فيزا + عروض</div></div>
-  <div class="tile"><div class="k">المفروض في جيبك</div><div class="v" id="expected">0</div><div class="s" id="expectedsub"></div></div>
-  <div class="tile full"><div class="k">💰 التبس معاك (صرّفه براحتك)</div><div class="v" id="tipsleft" style="color:var(--gr)">0</div><div class="s" id="tipssub">مش داخل في فلوس الشغل ولا التارجت</div></div>
   <div class="tile full" id="difftile" hidden><div class="k">💵 معاك في جيبك دلوقتي (بيزيد لوحده)</div><div class="v" id="diff">0</div><div class="s" id="diffsub"></div></div>
+  <div class="tile"><div class="k">المفروض في جيبك</div><div class="v" id="expected">0</div><div class="s" id="expectedsub"></div></div>
+  <div class="tile am"><div class="k">ليك في الابلكيشن</div><div class="v" id="inapp">0</div><div class="s" id="inappsub">فيزا + عروض</div></div>
+  <div class="tile"><div class="k">ملكك في الجيب</div><div class="v" id="mine">0</div><div class="s">كاش الـ20 − المصاريف</div></div>
+  <div class="tile"><div class="k">💰 التبس معاك</div><div class="v" id="tipsleft" style="color:var(--gr)">0</div><div class="s" id="tipssub">صرّفه براحتك</div></div>
 </div>
 </section>
 
 <section class="tab" id="tab_target" hidden>
+<div class="card hero2">
+  <div class="k">لو كملت بنفس المعدل هتوصل</div>
+  <div class="v" id="proj">0 ج</div>
+  <div><span class="pill" id="status"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="line"><span>وصلت لـ</span><b id="pct">0%</b></div>
+  <div class="line"><span>باقي لك</span><b id="remain">0 ج</b></div>
+  <div class="kp">
+    <div><span class="k">لازم يوميًا</span><b id="perday">0 ج</b></div>
+    <div><span class="k">أوردر/يوم</span><b id="ordday">0</b></div>
+    <div><span class="k">أيام باقية</span><b id="days">0</b></div>
+  </div>
+</div>
+
 <div class="card">
-  <h2>التارجت آخر الشهر</h2>
+  <div style="font-weight:700;margin-bottom:8px">💸 لو صرفت مبلغ، إيه اللي هيحصل؟</div>
+  <input autocomplete="off" id="sp" type="number" inputmode="decimal" min="0" placeholder="اكتب المبلغ (مثلًا 50)" aria-label="المبلغ اللي هتصرفه">
+  <div class="line"><span>التوقع بعد المصروف</span><b id="sp_proj">-</b></div>
+  <div class="line"><span>الفرق عن التارجت</span><b id="sp_gap">-</b></div>
+  <div class="line"><span>النسبة بعد المصروف</span><b id="sp_pct">-</b></div>
+  <div class="line"><span>أوردرات تعوّضه</span><b id="sp_ord">-</b></div>
+  <div class="line"><span>تقدر تصرف من غير ما يتأثر التارجت</span><b id="sp_free">0 ج</b></div>
+  <div class="note" id="sp_note" style="margin-top:6px"></div>
+</div>
+
+<details class="card">
+  <summary>⚙️ التارجت والتفاصيل</summary>
   <div class="row">
     <div><label for="target">التارجت (صافي)</label><input autocomplete="off" id="target" type="number" inputmode="numeric" min="0" value="5500"></div>
     <div><label for="remov">أيام الشغل الباقية (تلقائي)</label><input autocomplete="off" id="remov" type="number" inputmode="numeric" min="0" placeholder="تلقائي"></div>
   </div>
-      <div class="bar"><i id="bar"></i></div>
-  <div class="line"><span>وصلت لـ</span><b id="pct">0%</b></div>
-  <div class="line"><span>باقي لك</span><b id="remain">0 ج</b></div>
   <div class="line"><span>معاك دلوقتي (كاش + اللي اتحوّل لحسابك)</span><b id="tg_hand">0 ج</b></div>
   <div class="line"><span>مستني في المحفظة (لازم يتسحب)</span><b id="tg_wallet">0 ج</b></div>
   <div class="line"><span>مصاريف مفترضة للأيام الجاية</span><b id="tg_exp">0 ج</b></div>
-  <div class="line"><span>أيام باقية (بما فيهم النهارده)</span><b id="days">0</b></div>
-  <div class="line"><span>لازم يفضل لك يوميًا بعد المصاريف</span><b id="perday">0 ج</b></div>
-  <div class="line"><span>يعني أوردرات في اليوم (شاملة مصاريفك اليومية)</span><b id="ordday">0</b></div>
-  <div class="line"><span>لو كملت بنفس المعدل هتوصل</span><b id="proj">0 ج</b></div>
-  <div style="margin-top:10px"><span class="pill" id="status"></span></div>
-  <div style="margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#17171b">
-    <div style="font-weight:700;margin-bottom:8px">💸 لو صرفت مبلغ، إيه اللي هيحصل؟</div>
-    <label for="sp">المبلغ اللي هتصرفه (ج)</label>
-    <input autocomplete="off" id="sp" type="number" inputmode="decimal" min="0" placeholder="مثلًا 50">
-    <div class="line"><span>التوقع بعد المصروف</span><b id="sp_proj">-</b></div>
-    <div class="line"><span>الفرق عن التارجت</span><b id="sp_gap">-</b></div>
-    <div class="line"><span>النسبة بعد المصروف</span><b id="sp_pct">-</b></div>
-    <div class="line"><span>أوردرات تعوّضه</span><b id="sp_ord">-</b></div>
-    <div class="line"><span>تقدر تصرف من غير ما يتأثر التارجت</span><b id="sp_free">0 ج</b></div>
-    <div class="note" id="sp_note" style="margin-top:6px"></div>
-  </div>
   <div class="note">التوقع = اللي معاك دلوقتي (بعد كل مصاريفك المسجلة) + كسبك اليومي المعتاد × الأيام الباقية. مفيش مصاريف مفترضة للأيام الجاية، وأي مصروف تسجله بيخصم من التوقع جنيه بجنيه. لو عايز تفترض مصروف يومي اكتبه في خانة "مصاريف متوقعة يوميًا".</div>
-</div>
+</details>
 
-<div class="card">
-  <h2>🔮 ماذا لو؟</h2>
+<details class="card">
+  <summary>🔮 ماذا لو؟</summary>
   <div class="row">
     <div><label for="wi">لو عملت كام أوردر في اليوم (من النهارده)</label><input autocomplete="off" id="wi" type="number" inputmode="numeric" min="0" placeholder="مثلًا 18"></div>
   </div>
   <div class="line"><span>هتوصل آخر الشهر</span><b id="wi_res">-</b></div>
   <div class="note" id="wi_note"></div>
   <div class="tbl" id="wi_tbl" style="grid-template-columns:1fr 1.3fr 1.3fr"></div>
-</div>
+</details>
 
-<div class="card">
-  <h2>📅 أيام الأسبوع</h2>
+<details class="card">
+  <summary>📅 أيام الأسبوع</summary>
   <div id="wk"></div>
   <div class="note" id="wk_note"></div>
-</div>
+</details>
 </section>
 
 <section class="tab" id="tab_money" hidden>
@@ -245,12 +281,12 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <button type="button" class="exmore" id="exMore" hidden></button>
 </div>
 
-<div class="card">
-  <h2>التبس</h2>
+<details class="card">
+  <summary>التبس</summary>
   <div id="tipsitems"></div>
   <div class="note" id="tipssum"></div>
   <div class="note">التبس فلوس زيادة من الزبون وبيتسجل بتاريخ اليوم المختار (زرايير +5/+10/+20 فوق). أي مصروف بتسجله بيتخصم من التبس الأول، ولو التبس خلص أو المصروف أكبر منه الباقي بيتخصم من فلوس جيبك.</div>
-</div>
+</details>
 
 <div class="card">
   <h2>💳 المحفظة</h2>
@@ -318,8 +354,8 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="note">الكسب = أوردرات × 20 (27 − 7 رسوم شركة). الخط المتقطع هو المطلوب يوميًا عشان توصل التارجت (بعد المصاريف).</div>
 </div>
 
-<div class="card">
-  <h2>⏰ ساعات الذروة</h2>
+<details class="card">
+  <summary>⏰ ساعات الذروة</summary>
   <div class="note" id="hr_top" style="margin-top:0"></div>
   <div id="hr_chart" style="margin-top:10px"></div>
   <div class="addrow" style="grid-template-columns:1fr auto;margin-top:10px">
@@ -327,10 +363,10 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
     <button id="hrBtn" type="button" class="btn add">+ ساعة</button>
   </div>
   <div class="note" id="hr_note"></div>
-</div>
+</details>
 
-<div class="card">
-  <h2>تفصيل الكسب</h2>
+<details class="card">
+  <summary>تفصيل الكسب</summary>
   <div class="line"><span>أوردرات كاش</span><b id="d_cash">0</b></div>
   <div class="line"><span>فلوس كاش في جيبك</span><b id="d_cashfee">0 ج</b></div>
   <div class="line"><span>فلوس الفيزا في الابلكيشن</span><b id="d_visafee">0 ج</b></div>
@@ -338,12 +374,12 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   <div class="line"><span>إجمالي الكسب</span><b id="d_gross">0 ج</b></div>
   <div class="line"><span>رسوم الشركة (خصم من المحفظة)</span><b id="d_fees">0 ج</b></div>
   <div class="line"><span>اتخصم من فلوس الشغل</span><b id="d_exp">0 ج</b></div>
-</div>
+</details>
 </section>
 
 <section class="tab" id="tab_set" hidden>
-<div class="card">
-  <h2>⚙️ إعدادات التوقع والحساب</h2>
+<details class="card">
+  <summary>⚙️ إعدادات التوقع والحساب</summary>
   <div class="row">
     <div><label for="expday">مصاريف متوقعة يوميًا (للتوقع)</label><input autocomplete="off" id="expday" type="number" inputmode="numeric" min="0" placeholder="تلقائي"></div>
   </div>
@@ -359,10 +395,10 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
       <div><label for="cfee">رسوم الشركة المخصومة على كل أوردر (ج)</label><input autocomplete="off" id="cfee" type="number" inputmode="decimal" min="0" value="7"></div>
     </div>
   </details>
-</div>
+</details>
 
-<div class="card">
-  <h2>💾 نسخة احتياطية</h2>
+<details class="card">
+  <summary>💾 نسخة احتياطية</summary>
   <div class="note" id="bk_note" style="margin-top:0"></div>
   <div class="row" style="margin-top:10px">
     <button id="bkExport" type="button" class="btn sm">حفظ / إرسال نسخة</button>
@@ -374,7 +410,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
   </div>
   <textarea id="bkText" rows="3" autocomplete="off" placeholder="هنا يظهر النص، أو الصق نسخة سبق ما نسختها" style="margin-top:10px;width:100%;background:#0b0b0e;color:#e5e5ea;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;direction:ltr"></textarea>
   <div class="note">الحفظ بيطلّع ملف تبعته لنفسك على تيليجرام أو واتساب. الاسترجاع بيبدّل كل البيانات الحالية بالنسخة.</div>
-</div>
+</details>
 </section>
 
 <nav class="nav" id="nav"><button type="button" data-tab="today"><span>🏠</span>اليوم</button><button type="button" data-tab="target"><span>🎯</span>التارجت</button><button type="button" data-tab="money"><span>💰</span>فلوسي</button><button type="button" data-tab="stats"><span>📊</span>تحليل</button><button type="button" data-tab="set"><span>⚙️</span>إعدادات</button></nav>
@@ -500,7 +536,7 @@ function render(){
   // تارجت النهارده
   {const dayGoal=perDay+recurDay,need=unit>0?Math.ceil(dayGoal/unit):0,left=Math.max(0,need-tOrd);
    Wb=haveBefore;Wr=remIncl;
-   $('td_need').textContent=need;$('td_done').textContent=tOrd;$('td_left').textContent=left;
+   $('cashcnt').textContent=Math.max(0,n('total')-n('visa'));$('td_need').textContent=need;$('td_done').textContent=tOrd;$('td_left').textContent=left;
    $('td_bar').style.width=(need>0?Math.min(100,tOrd/need*100):100)+'%';
    $('td_note').textContent=target-haveBefore<=0?'وصلت التارجت كله ✓':left>0?'فاضل '+left+' أوردر النهارده (حوالي '+f(left*unit)+' ج صافي) عشان تمشي على الخطة':'خلّصت هدف النهارده ✓ أي أوردر زيادة بيريّحك بكرة'}
   // لو صرفت مبلغ
