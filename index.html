@@ -56,6 +56,19 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 .item .nm{flex:1;overflow-wrap:anywhere}
 .item b{font-variant-numeric:tabular-nums}
 .item .x{background:none;border:0;color:var(--rd);font-size:22px;padding:0 6px;cursor:pointer}
+.exhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.exhead h2{margin:0}.extot{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.exchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+.xc{border:1px solid var(--line);background:#121216;color:var(--tx);border-radius:99px;padding:7px 10px;font-size:13px;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xc:active{transform:scale(.95)}
+.addrow.ex{grid-template-columns:1.6fr 1fr auto;margin-top:8px}
+.addrow.ex input{padding:10px 12px;font-size:16px}.addrow.ex .btn{padding:11px 16px;font-size:16px}
+.exrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.exrow .nm{flex:1;overflow-wrap:anywhere}.exrow .dt{color:var(--mu);font-size:12px;margin-inline-start:6px}
+.exrow b{font-variant-numeric:tabular-nums;font-weight:700}
+.exrow .x{background:none;border:0;color:var(--mu);font-size:15px;padding:4px 6px;cursor:pointer;border-radius:8px;font-family:inherit}
+.exrow .x.arm{background:var(--rdbg);color:var(--rd);font-weight:700}
+.exmore{width:100%;background:none;border:0;color:var(--mu);font-size:14px;padding:10px 0 0;font-family:inherit;cursor:pointer}
 .addrow{display:grid;grid-template-columns:1.5fr 1fr auto;gap:8px;align-items:end;margin-top:12px}
 .chips{display:flex;gap:8px;margin-top:8px}
 .chip{flex:1;padding:11px 4px;border-radius:12px;border:1px solid #1f4d31;background:var(--grbg);color:var(--gr);font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -218,14 +231,18 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 
 <section class="tab" id="tab_money" hidden>
 <div class="card">
-  <h2>المصاريف (الحاجات اللي صرفتها)</h2>
-  <div id="items"></div>
-  <div class="addrow">
-    <div><label for="newname">اسم المصروف</label><input autocomplete="off" id="newname" type="text" placeholder="مثلًا: غدا"></div>
-    <div><label for="newamt">المبلغ</label><input autocomplete="off" id="newamt" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+  <div class="exhead"><h2>المصاريف</h2><div class="extot" id="extot">0 ج</div></div>
+  <div class="note" id="spsum" style="margin-top:0"></div>
+  <div class="exchips" id="exchips">
+    <button type="button" class="xc" data-n="غدا">غدا</button><button type="button" class="xc" data-n="عشا">عشا</button><button type="button" class="xc" data-n="أكل">أكل</button><button type="button" class="xc" data-n="مواصلات">مواصلات</button><button type="button" class="xc" data-n="سجاير">سجاير</button>
+  </div>
+  <div class="addrow ex">
+    <input autocomplete="off" id="newname" type="text" placeholder="اسم المصروف" aria-label="اسم المصروف">
+    <input autocomplete="off" id="newamt" type="number" inputmode="decimal" min="0" placeholder="المبلغ" aria-label="المبلغ">
     <button id="addItem" type="button" class="btn add">إضافة</button>
   </div>
-  <div class="note" id="spsum"></div>
+  <div id="items" style="margin-top:6px"></div>
+  <button type="button" class="exmore" id="exMore" hidden></button>
 </div>
 
 <div class="card">
@@ -425,7 +442,7 @@ function render(){
   const cashFee=cash*fee+no*offer+adj,visaFee=visa*fee,offers=(total-no)*offer-adj,gross=cashFee+visaFee+offers;
   renderItems();renderTips();
   const spent=items.reduce((a,x)=>a+x.a,0),tipsIn=tipsList.reduce((a,x)=>a+x.a,0),fromTips=Math.min(tipsIn,spent),exp=spent-fromTips;
-  $('spsum').textContent='إجمالي اللي صرفته '+j(spent)+' ← من التبس '+j(fromTips)+' + من فلوس جيبك '+j(exp);
+  $('spsum').textContent='من التبس '+j(fromTips)+' + من فلوس جيبك '+j(exp);
   const fees=(total+pend)*cfee,net=gross-fees-exp,loan=0;
   const tipsLeft=tipsIn-fromTips;
   const wdSum=wdList.reduce((a,x)=>a+x.a,0),mine=cashFee-exp,inapp=visaFee+offers-fees,coSum=coList.reduce((a,x)=>a+x.a,0),recSum=wdList.reduce((a,x)=>a+(x.r||x.a),0),expected=mine+loan+tipsLeft+coSum;
@@ -542,17 +559,25 @@ function render(){
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 const hist=[],hhist=[];
 function rec(){const d=day(sel);d.h=d.h||{};const hr=new Date().getHours();d.h[hr]=(d.h[hr]||0)+1;hhist.push([sel,hr])}
+let exAll=false,exArm=-1,exArmT=0;
 function renderItems(){
   const box=$('items');box.textContent='';
+  const more=$('exMore');more.hidden=true;
+  $('extot').textContent=j(items.reduce((t,x)=>t+x.a,0));
   if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent='لسه مفيش مصاريف';box.appendChild(e);return}
-  items.forEach((it,i)=>{
-    const r=document.createElement('div');r.className='item';
-    const nm=document.createElement('span');nm.className='nm';nm.textContent=it.n+(it.d?' · '+dShort(it.d):'');
+  const order=items.map((it,i)=>i).reverse(),LIM=4,list=exAll?order:order.slice(0,LIM);
+  list.forEach(i=>{
+    const it=items[i],r=document.createElement('div');r.className='exrow';
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=it.n;
+    if(it.d){const dt=document.createElement('span');dt.className='dt';dt.textContent=dShort(it.d);nm.appendChild(dt)}
     const am=document.createElement('b');am.textContent=j(it.a);
-    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','حذف');
-    x.addEventListener('click',()=>{items.splice(i,1);render()});
+    const x=document.createElement('button');x.type='button';x.className='x'+(exArm===i?' arm':'');x.textContent=exArm===i?'تأكيد المسح':'مسح';x.setAttribute('aria-label','حذف '+it.n);
+    x.addEventListener('click',()=>{
+      if(exArm===i){clearTimeout(exArmT);exArm=-1;items.splice(i,1);render();return}
+      exArm=i;clearTimeout(exArmT);exArmT=setTimeout(()=>{exArm=-1;renderItems()},3000);renderItems()});
     r.append(nm,am,x);box.appendChild(r);
   });
+  if(order.length>LIM){more.hidden=false;more.textContent=exAll?'إخفاء القديم ▲':'عرض كل المصاريف ('+order.length+') ▼'}
 }
 function renderWeek(){
   const names={6:'السبت',0:'الأحد',1:'الإتنين',2:'التلات',3:'الأربع',4:'الخميس',5:'الجمعة'},tk=dkey();
@@ -700,6 +725,8 @@ $('addTask').addEventListener('click',addTask);
 $('taskOk').addEventListener('click',taskOk);
 $('taskNo').addEventListener('click',taskNo);
 $('addItem').addEventListener('click',addItem);
+$('exMore').addEventListener('click',()=>{exAll=!exAll;renderItems()});
+$('exchips').addEventListener('click',e=>{const b=e.target.closest('.xc');if(!b)return;$('newname').value=b.dataset.n;$('newamt').focus()});
 const LB='courier-lastbackup';
 function renderBackupNote(){
   let t=0;try{t=+localStorage.getItem(LB)||0}catch(e){}
