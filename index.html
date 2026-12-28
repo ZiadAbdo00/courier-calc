@@ -237,14 +237,20 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px}
 
 <div class="card">
   <h2>💳 المحفظة</h2>
-  <div class="line"><span>اللي المفروض يكون فيها دلوقتي</span><b id="w_exp">0 ج</b></div>
-  <div class="line"><span>سحبت منها لحد دلوقتي</span><b id="w_wd">0 ج</b></div>
+  <div class="line"><span>المفروض في محفظة فاست دلوقتي</span><b id="w_exp">0 ج</b></div>
+  <div class="line"><span>حوّلت منها لحد دلوقتي</span><b id="w_wd">0 ج</b></div>
   <div id="wditems"></div>
-  <div class="addrow" style="grid-template-columns:1fr auto">
-    <div><label for="wdamt">سحبت من المحفظة مبلغ</label><input autocomplete="off" id="wdamt" type="number" inputmode="decimal" min="0" placeholder="مثلًا 500"></div>
+  <div class="addrow" style="grid-template-columns:1fr 1fr auto">
+    <div><label for="wdamt">حوّلت من فاست</label><input autocomplete="off" id="wdamt" type="number" inputmode="decimal" min="0" placeholder="629"></div>
+    <div><label for="wdrec">وصلني (اختياري)</label><input autocomplete="off" id="wdrec" type="number" inputmode="decimal" min="0" placeholder="624"></div>
     <button id="wdBtn" type="button" class="btn add">تم</button>
   </div>
-  <label class="chk"><input autocomplete="off" id="wdc" type="checkbox"> القبض بيجيلي كاش في إيدي (لو بيتحوّل لحسابك سيبها فاضية)</label>
+  <div class="line" style="margin-top:12px"><span>موجود في اتصالات كاش</span><b id="w_etis">0 ج</b></div>
+  <div id="coitems"></div>
+  <div class="addrow" style="grid-template-columns:1fr auto">
+    <div><label for="coamt">سحبت من اتصالات كاش في إيدي</label><input autocomplete="off" id="coamt" type="number" inputmode="decimal" min="0" placeholder="مثلًا 500"></div>
+    <button id="coBtn" type="button" class="btn add">تم</button>
+  </div>
   <div class="row" style="margin-top:12px">
     <div><label for="walletbal">رصيد المحفظة في ابلكيشن فاست (اختياري)</label><input autocomplete="off" id="walletbal" type="number" inputmode="decimal" placeholder="اكتب الرصيد اللي ظاهرلك"></div>
   </div>
@@ -374,9 +380,9 @@ const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
 const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
 const j=x=>f(x)+' ج';
 const KEY='courier-calc-v1';
-let offset=null;let items=[{n:'الباقة (شهرية)',a:250,d:''},{n:'الهولدر',a:200,d:''},{n:'الأكل',a:205,d:''}];let log={};let tipsList=[];let wdList=[];let lastEst=0;const DK=/^\d{4}-\d{1,2}-\d{1,2}$/;const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0,p:0});
-function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o._off=offset;o._items=items;o._tips=tipsList;o._wd=wdList;o.wdc=$('wdc').checked;o._log=log;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});$('wdc').checked=!!o.wdc;if(Array.isArray(o._wd))wdList=o._wd.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a)).map(x=>({n:x.n,a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._tips))tipsList=o._tips.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(parseFloat(o.tips)>0)tipsList=[{d:'',a:parseFloat(o.tips)}];if(o._log&&typeof o._log==='object'){log={};for(const k in o._log){if(!DK.test(k))continue;const d=o._log[k]||{};const h={};if(d.h&&typeof d.h==='object')for(const q in d.h){const c=+d.h[q];if(/^\d{1,2}$/.test(q)&&+q<24&&c>0)h[q]=c}log[k]={t:+d.t||0,v:+d.v||0,n:+d.n||0,a:+d.a||0,p:+d.p||0,h}}}else migrate(o)}catch(e){}}
+let offset=null;let items=[{n:'الباقة (شهرية)',a:250,d:''},{n:'الهولدر',a:200,d:''},{n:'الأكل',a:205,d:''}];let log={};let tipsList=[];let wdList=[];let coList=[];let lastEst=0;const DK=/^\d{4}-\d{1,2}-\d{1,2}$/;const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0,p:0});
+function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o._off=offset;o._items=items;o._tips=tipsList;o._wd=wdList;o._co=coList;o._log=log;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});if(Array.isArray(o._wd))wdList=o._wd.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,r:(isFinite(x.r)&&x.r>0)?+x.r:0,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._co))coList=o._co.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(o.wdc)coList=wdList.map(x=>({a:x.a,d:x.d}));if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a)).map(x=>({n:x.n,a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._tips))tipsList=o._tips.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(parseFloat(o.tips)>0)tipsList=[{d:'',a:parseFloat(o.tips)}];if(o._log&&typeof o._log==='object'){log={};for(const k in o._log){if(!DK.test(k))continue;const d=o._log[k]||{};const h={};if(d.h&&typeof d.h==='object')for(const q in d.h){const c=+d.h[q];if(/^\d{1,2}$/.test(q)&&+q<24&&c>0)h[q]=c}log[k]={t:+d.t||0,v:+d.v||0,n:+d.n||0,a:+d.a||0,p:+d.p||0,h}}}else migrate(o)}catch(e){}}
 function migrate(o){
   // أيام اتسجلت قبل ما الحاسبة تحفظ كل يوم لوحده
   const past={'2026-12-15':[19,6],'2026-12-16':[15,5],'2026-12-17':[12,5],'2026-12-18':[16,4]};
@@ -422,7 +428,7 @@ function render(){
   $('spsum').textContent='إجمالي اللي صرفته '+j(spent)+' ← من التبس '+j(fromTips)+' + من فلوس جيبك '+j(exp);
   const fees=(total+pend)*cfee,net=gross-fees-exp,loan=0;
   const tipsLeft=tipsIn-fromTips;
-  const wdSum=wdList.reduce((a,x)=>a+x.a,0),mine=cashFee-exp,inapp=visaFee+offers-fees,expected=mine+loan+tipsLeft+($('wdc').checked?wdSum:0);
+  const wdSum=wdList.reduce((a,x)=>a+x.a,0),mine=cashFee-exp,inapp=visaFee+offers-fees,coSum=coList.reduce((a,x)=>a+x.a,0),recSum=wdList.reduce((a,x)=>a+(x.r||x.a),0),expected=mine+loan+tipsLeft+coSum;
   $('tipsleft').textContent=j(tipsLeft);
   $('tipssub').textContent='أخدت '+f(tipsIn)+' − اتصرف منه '+f(fromTips);
   $('net').textContent=j(net);
@@ -516,7 +522,7 @@ function render(){
    $('pay_amt').textContent=j(amt);$('pay_last').textContent=ds(lastP);$('pay_late').textContent=j(late);$('pay_real').textContent=j(projection-late);
    $('pay_note').textContent='القبض بينزل في الحساب/المحفظة من 3 لـ5 العصر في يوم القبض، والكاش اللي بتاخده من الزبون بيبقى في جيبك على طول. اللي بيتأخر بس هو فلوس الفيزا (حوالي 20 ج للأوردر الفيزا). لما القبض ينزل سجّله في كارت المحفظة بزرار "سحبت" وقارن المبلغ بالتقدير، ولو اختلف عدّل خانة "كام يوم قبله".'}
   // المحفظة
-  {const expW=inapp-wdSum;$('w_exp').textContent=j(expW);$('w_wd').textContent=j(wdSum);
+  {const expW=inapp-wdSum;$('w_exp').textContent=j(expW);$('w_wd').textContent=j(wdSum);$('w_etis').textContent=j(recSum-coSum);
    const wb=$('walletbal').value.trim();
    if(wb===''){$('w_note').textContent='اكتب رصيد المحفظة اللي ظاهرلك في الابلكيشن وأنا أقارنه بحسابك.'}
    else{const dv=n('walletbal')-expW;
@@ -587,11 +593,20 @@ function renderWd(){
   const box=$('wditems');box.textContent='';
   wdList.forEach((it,i)=>{
     const r=document.createElement('div');r.className='item';
-    const nm=document.createElement('span');nm.className='nm';nm.textContent='سحب'+(it.d?' · '+dShort(it.d):'');
+    const nm=document.createElement('span');nm.className='nm';nm.textContent='تحويل'+(it.d?' · '+dShort(it.d):'')+(it.r&&it.r!==it.a?' · وصل '+j(it.r):'');
     const am=document.createElement('b');am.textContent=j(it.a);
     const x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','حذف');
     x.addEventListener('click',()=>{wdList.splice(i,1);render()});
     r.append(nm,am,x);box.appendChild(r);
+  });
+  const cb=$('coitems');cb.textContent='';
+  coList.forEach((it,i)=>{
+    const r=document.createElement('div');r.className='item';
+    const nm=document.createElement('span');nm.className='nm';nm.textContent='سحب كاش لجيبي'+(it.d?' · '+dShort(it.d):'');
+    const am=document.createElement('b');am.textContent=j(it.a);
+    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','حذف');
+    x.addEventListener('click',()=>{coList.splice(i,1);render()});
+    r.append(nm,am,x);cb.appendChild(r);
   });
 }
 function dShort(k){const p=k.split('-');return p[2]+'/'+p[1]}
@@ -727,7 +742,8 @@ function importText(txt){
 function importBackup(file){if(!file)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(file)}
 $('bkCopy').addEventListener('click',copyBackup);
 $('bkPaste').addEventListener('click',()=>importText($('bkText').value));
-$('wdBtn').addEventListener('click',()=>{const a=parseFloat($('wdamt').value);if(!(a>0))return;wdList.push({a,d:dkey()});$('wdamt').value='';render()});
+$('wdBtn').addEventListener('click',()=>{const a=parseFloat($('wdamt').value);if(!(a>0))return;const r=parseFloat($('wdrec').value);wdList.push({a,r:r>0?r:0,d:dkey()});$('wdamt').value='';$('wdrec').value='';render()});
+$('coBtn').addEventListener('click',()=>{const a=parseFloat($('coamt').value);if(!(a>0))return;coList.push({a,d:dkey()});$('coamt').value='';render()});
 function goToday(){writeDay();sel=dkey();hist.length=0;hhist.length=0;$('undo').disabled=true;day(sel);showDay();render()}
 $('quickOpen').addEventListener('click',()=>{goToday();$('quick').hidden=false;try{localStorage.setItem('courier-quick','1')}catch(e){}});
 $('q_close').addEventListener('click',()=>{$('quick').hidden=true;try{localStorage.removeItem('courier-quick')}catch(e){}});
