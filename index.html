@@ -556,7 +556,11 @@ function render(){
   let doneKeys=Object.keys(log).filter(k=>k!==tk&&(log[k].t||0)>0);if(!doneKeys.length)doneKeys=Object.keys(log).filter(k=>(log[k].t||0)>0);
   const avgOf=fn=>{if($('workedov').value.trim()!==''){const w=Math.max(1,n('workedov'));return Object.keys(log).reduce((a,k)=>a+fn(log[k]),0)/w}return doneKeys.length?doneKeys.reduce((a,k)=>a+fn(log[k]),0)/doneKeys.length:0};
   const avgNet=avgOf(dayNet),avgCash=avgOf(dayCash);
-  const have=net+tipsLeft,pct=target>0?Math.max(0,have)/target*100:0,remain=Math.max(0,target-have);
+  // التارجت شهري: اللي وصلتله = أيام ومصاريف وتبس الشهر الحالي بس
+  const inMonth=k=>{const p=String(k||'').split('-').map(Number);return p[0]===nowT.getFullYear()&&p[1]===nowT.getMonth()+1};
+  const sumM=l=>l.reduce((a,x)=>a+(inMonth(x.d)?x.a:0),0);
+  const have=Object.keys(log).filter(inMonth).reduce((a,k)=>{const d=log[k],t=Math.max(0,d.t||0);return a+t*(fee+offer)-(t+(d.p||0))*cfee},0)
+    +sumM(tipsList)-sumM(items),pct=target>0?Math.max(0,have)/target*100:0,remain=Math.max(0,target-have);
   $('tg_hand').textContent=j(mine+tipsLeft+wdSum);$('tg_wallet').textContent=j(inapp-wdSum);
   $('bar').style.width=Math.min(100,pct)+'%';
   $('pct').textContent=f(pct)+'%';$('remain').textContent=j(remain);$('days').textContent=f(remIncl);
@@ -752,7 +756,8 @@ function renderHist(target,recurDay){
   // رسم
   const now=new Date(),mdays=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
   const spent=items.reduce((a,x)=>a+x.a,0),fromT=Math.min(tipsList.reduce((a,x)=>a+x.a,0),spent);
-  const reqLine=(target+(spent-fromT))/mdays;
+  const mk=now.getFullYear()+'-'+(now.getMonth()+1)+'-';
+  const reqLine=(target+items.reduce((a,x)=>a+(String(x.d).startsWith(mk)?x.a:0),0))/mdays;
   const W=320,H=150,pt=16,pb=20,pl=4,pr=4,mx=Math.max(reqLine,...work.map(r=>r.g))*1.1||1;
   const bw=(W-pl-pr)/work.length,svg=svgEl('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',dir:'ltr'});
   const y=v=>pt+(H-pt-pb)*(1-v/mx);
