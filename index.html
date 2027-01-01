@@ -185,7 +185,7 @@ input[type=number]:focus,input[type=text]:focus{outline:2px solid var(--ring)}
 <h1>حاسبة الدليفري 🚲</h1>
 <button id="quickOpen" type="button" class="btn ghost" style="margin:0 0 12px;color:var(--gr)">⚡ وضع سريع (أزرار كبيرة)</button>
 
-<div class="sumbar" id="sumbar"><div>صافي ربحك<b id="sb_net">-</b></div><div>في جيبك<b id="sb_pocket">-</b></div><div>التوقع<b id="sb_proj">-</b></div><div>وصلت<b id="sb_pct">-</b></div></div>
+<div class="sumbar" id="sumbar"><div>صافي ربحك<b id="sb_net">-</b></div><div>في جيبك<b id="sb_pocket">-</b></div><div>التزامات<b id="sb_due">-</b></div><div>ناقصك<b id="sb_short">-</b></div><div hidden><b id="sb_proj"></b><b id="sb_pct"></b></div></div>
 
 <section class="tab" id="tab_today" hidden>
 <div class="card">
@@ -231,7 +231,7 @@ input[type=number]:focus,input[type=text]:focus{outline:2px solid var(--ring)}
   <div class="note" id="allsum"></div>
 </div>
 
-<div class="card">
+<div class="card" hidden>
   <div class="tdline">
     <div><div class="k">المطلوب النهارده</div><b id="td_need">0</b></div>
     <div><div class="k">عملت</div><b id="td_done">0</b></div>
@@ -256,7 +256,28 @@ input[type=number]:focus,input[type=text]:focus{outline:2px solid var(--ring)}
 </div>
 </section>
 
-<section class="tab" id="tab_target" hidden>
+<section class="tab" id="tab_obl" hidden>
+<div class="card">
+  <h2>🧾 التزامات يوم 30</h2>
+  <div class="line"><span>ميعاد الدفع</span><b id="ob_date">-</b></div>
+  <div class="line"><span>المطلوب</span><b id="ob_due">0 ج</b></div>
+  <div class="line"><span>معاك (جيب + محفظة + اتصالات)</span><b id="ob_have">0 ج</b></div>
+  <div class="line"><span>ناقصك</span><b id="ob_short" style="color:var(--am)">0 ج</b></div>
+  <div class="line"><span>لازم تحوّش في اليوم</span><b id="ob_day">0 ج</b></div>
+  <div class="line"><span>يعني أوردرات في اليوم</span><b id="ob_ord">0</b></div>
+  <div class="note">من غير مصاريفك اليومية. لما تدفع قسط دوس "دفعت" وهيتسجل في المصاريف لوحده.</div>
+</div>
+<div class="card">
+  <div id="ob_list"></div>
+  <div class="addrow">
+    <div><label for="ob_name">التزام جديد</label><input autocomplete="off" id="ob_name" type="text" placeholder="الاسم"></div>
+    <div><label for="ob_amt">المبلغ</label><input autocomplete="off" id="ob_amt" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+    <button id="ob_add" type="button" class="btn add">إضافة</button>
+  </div>
+</div>
+</section>
+
+<section class="tab" id="tab_target_old" hidden>
 <div class="card hero2">
   <div class="k">لو كملت بنفس المعدل هتوصل</div>
   <div class="v" id="proj">0 ج</div>
@@ -304,11 +325,6 @@ input[type=number]:focus,input[type=text]:focus{outline:2px solid var(--ring)}
   <div class="tbl" id="wi_tbl" style="grid-template-columns:1fr 1.3fr 1.3fr"></div>
 </details>
 
-<details class="card">
-  <summary>📅 أيام الأسبوع</summary>
-  <div id="wk"></div>
-  <div class="note" id="wk_note"></div>
-</details>
 </section>
 
 <section class="tab" id="tab_money" hidden>
@@ -328,7 +344,7 @@ input[type=number]:focus,input[type=text]:focus{outline:2px solid var(--ring)}
     <button id="sd_spent" type="button" class="btn ghost" style="margin-top:0">صرفت منه</button>
   </div>
   <div id="sd_list"></div>
-  <div class="note">منفصل عن شغل فاست: مش داخل في صافي الربح ولا التارجت، بس داخل في "في جيبك".</div>
+  <div class="note">منفصل عن شغل فاست: مش داخل في صافي الربح، بس داخل في "في جيبك".</div>
 </div>
 <div class="card">
   <div class="exhead"><h2>المصاريف</h2><div class="extot" id="extot">0 ج</div></div>
@@ -409,6 +425,11 @@ input[type=number]:focus,input[type=text]:focus{outline:2px solid var(--ring)}
 </section>
 
 <section class="tab" id="tab_stats" hidden>
+<details class="card">
+  <summary>📅 أيام الأسبوع</summary>
+  <div id="wk"></div>
+  <div class="note" id="wk_note"></div>
+</details>
 <div class="card">
   <h2>📊 الأيام</h2>
   <div class="stat">
@@ -418,7 +439,7 @@ input[type=number]:focus,input[type=text]:focus{outline:2px solid var(--ring)}
   </div>
   <div id="chart" style="margin-top:12px"></div>
   <div class="tbl" id="tbl"></div>
-  <div class="note">الكسب = أوردرات × 20 (27 − 7 رسوم شركة). الخط المتقطع هو المطلوب يوميًا عشان توصل التارجت (بعد المصاريف).</div>
+  <div class="note">الكسب = أوردرات × 20 (27 − 7 رسوم شركة).</div>
 </div>
 
 <details class="card">
@@ -480,7 +501,7 @@ input[type=number]:focus,input[type=text]:focus{outline:2px solid var(--ring)}
 </details>
 </section>
 
-<nav class="nav" id="nav"><button type="button" data-tab="today"><span>🏠</span>اليوم</button><button type="button" data-tab="target"><span>🎯</span>التارجت</button><button type="button" data-tab="money"><span>💰</span>فلوسي</button><button type="button" data-tab="stats"><span>📊</span>تحليل</button><button type="button" data-tab="set"><span>⚙️</span>إعدادات</button></nav>
+<nav class="nav" id="nav"><button type="button" data-tab="today"><span>🏠</span>اليوم</button><button type="button" data-tab="obl"><span>🧾</span>التزامات</button><button type="button" data-tab="money"><span>💰</span>فلوسي</button><button type="button" data-tab="stats"><span>📊</span>تحليل</button><button type="button" data-tab="set"><span>⚙️</span>إعدادات</button></nav>
 
 <div id="quick" hidden>
   <div class="qs">أوردرات النهارده</div>
@@ -500,9 +521,10 @@ const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
 const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
 const j=x=>f(x)+' ج';
 const KEY='courier-calc-v1';
-let offset=null;let items=[{n:'الباقة (شهرية)',a:250,d:''},{n:'الهولدر',a:200,d:''},{n:'الأكل',a:205,d:''}];let log={};let tipsList=[];let wdList=[];let coList=[];let lastEst=0;let inappNow=0,wdNow=0;let side=null;const DK=/^\d{4}-\d{1,2}-\d{1,2}$/;const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0,p:0});
-function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o._off=offset;o._items=items;o._tips=tipsList;o._wd=wdList;o._co=coList;o._side=side;o._log=log;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+let offset=null;let items=[{n:'الباقة (شهرية)',a:250,d:''},{n:'الهولدر',a:200,d:''},{n:'الأكل',a:205,d:''}];let log={};let tipsList=[];let wdList=[];let coList=[];let lastEst=0;let inappNow=0,wdNow=0;let side=null;let obl=null;const DK=/^\d{4}-\d{1,2}-\d{1,2}$/;const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0,p:0});
+function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o._off=offset;o._items=items;o._tips=tipsList;o._wd=wdList;o._co=coList;o._side=side;o._obl=obl;o._log=log;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});
+  if(Array.isArray(o._obl))obl=o._obl.filter(x=>x&&typeof x.n==='string'&&x.a>0).map(x=>({n:x.n,a:+x.a,c:String(x.c||''),d:String(x.d||'')}));
   {const q=o._side;side=q?{n:Math.max(0,+q.n||0),l:(Array.isArray(q.l)?q.l:[]).filter(x=>x&&isFinite(x.a)&&x.a!==0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''})).map(x=>x.a===1200&&x.d==='2027-1-1'?{a:x.a,d:'2026-12-31'}:x)}:{n:3,l:[{a:1200,d:'2026-12-31'},{a:-200,d:'2027-1-1'}]}}if(Array.isArray(o._wd))wdList=o._wd.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,r:(isFinite(x.r)&&x.r>0)?+x.r:0,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._co))coList=o._co.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(o.wdc)coList=wdList.map(x=>({a:x.a,d:x.d}));if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a)).map(x=>({n:x.n,a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._tips))tipsList=o._tips.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(parseFloat(o.tips)>0)tipsList=[{d:'',a:parseFloat(o.tips)}];if(o._log&&typeof o._log==='object'){log={};for(const k in o._log){if(!DK.test(k))continue;const d=o._log[k]||{};const h={};if(d.h&&typeof d.h==='object')for(const q in d.h){const c=+d.h[q];if(/^\d{1,2}$/.test(q)&&+q<24&&c>0)h[q]=c}log[k]={t:+d.t||0,v:+d.v||0,n:+d.n||0,a:+d.a||0,p:+d.p||0,h}}}else migrate(o)}catch(e){}}
 function migrate(o){
   // أيام اتسجلت قبل ما الحاسبة تحفظ كل يوم لوحده
@@ -532,6 +554,30 @@ function renderSide(){
   });
 }
 function sideMove(sign){const a=parseFloat($('sd_amt').value);if(!(a>0))return;side.l.push({a:sign*a,d:dkey()});$('sd_amt').value='';render()}
+function dueDate(){const t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate()),on=m=>new Date(t.getFullYear(),m,Math.min(30,new Date(t.getFullYear(),m+1,0).getDate()));let d=on(t.getMonth());if(d<td)d=on(t.getMonth()+1);return{d,left:Math.round((d-td)/864e5)+1}}
+function renderObl(have,unit){
+  if(!obl)obl=[{n:'كونتكت ناو',a:1360,c:'',d:''},{n:'فاليو',a:4000,c:'',d:''}];
+  const q=dueDate(),cyc=q.d.getFullYear()+'-'+(q.d.getMonth()+1);
+  const due=obl.reduce((a,x)=>a+(x.c===cyc?0:x.a),0),short=Math.max(0,due-have),perDay=short/q.left;
+  $('ob_date').textContent=q.d.getDate()+'/'+(q.d.getMonth()+1)+(q.left>1?' · فاضل '+(q.left-1)+' يوم':' · النهارده');
+  $('ob_due').textContent=j(due);$('ob_have').textContent=j(have);$('ob_short').textContent=j(short);$('ob_day').textContent=j(perDay);
+  $('ob_ord').textContent=unit>0?Math.ceil(perDay/unit):0;
+  $('sb_due').textContent=f(due);$('sb_short').textContent=f(short);
+  const box=$('ob_list');box.textContent='';
+  obl.forEach((it,i)=>{
+    const paid=it.c===cyc,row=document.createElement('div');row.className='item';
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=it.n+(paid?' · اتدفع ✓':'');
+    const am=document.createElement('b');am.textContent=j(it.a);
+    const p=document.createElement('button');p.type='button';p.className='day'+(paid?' on':'');p.textContent=paid?'الغِ':'دفعت';
+    p.addEventListener('click',()=>{
+      if(paid){const k=items.findIndex(x=>x.n==='قسط '+it.n&&x.a===it.a&&x.d===it.d);if(k>=0)items.splice(k,1);it.c='';it.d=''}
+      else{it.c=cyc;it.d=dkey();items.push({n:'قسط '+it.n,a:it.a,d:it.d})}
+      render()});
+    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','حذف');
+    x.addEventListener('click',()=>{if(confirm('تمسح '+it.n+'؟')){obl.splice(i,1);render()}});
+    row.append(nm,am,p,x);box.appendChild(row);
+  });
+}
 function writeDay(){const d=day(sel);d.t=Math.max(0,n('total')-(d.p||0));d.v=n('visa');d.n=n('noOffer');d.a=n('cashAdj')}
 function showDay(){
   const d=day(sel);
@@ -675,8 +721,9 @@ function render(){
    renderWd()}
   const pocketNow=hasP?expected+offset:expected;lastEst=pocketNow;
   renderHist(target,recurDay);renderHours();renderWeek();
+  renderObl((hasP?expected+offset:expected)+inapp-wdSum+n('wadj')+recSum-coSum,unit);
   $('sb_net').textContent=f(net);$('sb_pocket').textContent=f(hasP?expected+offset:expected);$('sb_proj').textContent=f(projection);$('sb_pct').textContent=f(pct)+'%';
-  {const tk=dkey(),to=log[tk]||{};$('q_n').textContent=to.t||0;$('q_s').textContent='فاضل '+$('td_left').textContent+' من '+$('td_need').textContent+' المطلوبين';$('q_pocket').textContent='المفروض في جيبك: '+j(pocketNow)+' · تبس معاك '+j(tipsLeft)}
+  {const tk=dkey(),to=log[tk]||{};$('q_n').textContent=to.t||0;$('q_s').textContent='ناقصك للالتزامات '+$('ob_short').textContent;$('q_pocket').textContent='المفروض في جيبك: '+j(pocketNow)+' · تبس معاك '+j(tipsLeft)}
   {const cv=$('cd').value.trim();if(cv===''){$('cd_note').textContent='عدّ اللي في جيبك واكتبه، وأنا أقارنه بالمفروض ('+j(pocketNow)+').';$('cdTip').hidden=true;$('cdExp').hidden=true}
    else{const dv=n('cd')-pocketNow;
      $('cd_note').textContent=Math.abs(dv)<0.5?'مظبوط 👌 مفيش فرق':dv>0?'معاك زيادة '+j(dv)+'. غالبًا تبس ناسيه.':'معاك ناقص '+j(-dv)+'. غالبًا مصروف ناسيه (أكل/مواصلات).';
@@ -800,7 +847,7 @@ function renderHist(target,recurDay){
   const spent=items.reduce((a,x)=>a+x.a,0),fromT=Math.min(tipsList.reduce((a,x)=>a+x.a,0),spent);
   const mk=now.getFullYear()+'-'+(now.getMonth()+1)+'-';
   const reqLine=(target+items.reduce((a,x)=>a+(String(x.d).startsWith(mk)?x.a:0),0))/mdays;
-  const W=320,H=150,pt=16,pb=20,pl=4,pr=4,mx=Math.max(reqLine,...work.map(r=>r.g))*1.1||1;
+  const W=320,H=150,pt=16,pb=20,pl=4,pr=4,mx=Math.max(...work.map(r=>r.g))*1.1||1;
   const bw=(W-pl-pr)/work.length,svg=svgEl('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',dir:'ltr'});
   const y=v=>pt+(H-pt-pb)*(1-v/mx);
   const step=Math.ceil(work.length/10);
@@ -810,7 +857,7 @@ function renderHist(target,recurDay){
     if(i%step===0||i===work.length-1){svg.appendChild(svgEl('text',{x:x+w/2,y:H-6,'text-anchor':'middle','font-size':9,fill:'#8b8b95'},dShort(r.k)));
       svg.appendChild(svgEl('text',{x:x+w/2,y:top-3,'text-anchor':'middle','font-size':9,fill:'#e5e5ea'},String(Math.round(r.g))))}
   });
-  svg.appendChild(svgEl('line',{x1:0,x2:W,y1:y(reqLine),y2:y(reqLine),stroke:'#fbbf24','stroke-width':1.2,'stroke-dasharray':'4 3'}));
+  
   const ch=$('chart');ch.textContent='';ch.appendChild(svg);
 }
 function addItem(){
@@ -851,6 +898,7 @@ $('addCash27').addEventListener('click',()=>bump('cash27'));
 $('undo').addEventListener('click',()=>{undo();$('toast').hidden=true});
 $('toastundo').addEventListener('click',()=>{undo();$('toast').hidden=true});
 $('addTask').addEventListener('click',addTask);
+$('ob_add').addEventListener('click',()=>{const a=parseFloat($('ob_amt').value),nm=$('ob_name').value.trim();if(!(a>0)||!nm)return;obl.push({n:nm,a,c:'',d:''});$('ob_amt').value='';$('ob_name').value='';render()});
 $('wfix').addEventListener('click',()=>{const a=inappNow-wdNow+n('wadj');$('wadj').value=Math.round((n('wadj')+n('walletbal')-a)*100)/100;render()});
 $('wunfix').addEventListener('click',()=>{$('wadj').value=0;render()});
 $('sd_add').addEventListener('click',()=>{side.n++;render()});
