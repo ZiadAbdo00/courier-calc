@@ -261,7 +261,8 @@ input[type=number]:focus,input[type=text]:focus{outline:2px solid var(--ring)}
   <h2>🧾 التزامات يوم 30</h2>
   <div class="line"><span>ميعاد الدفع</span><b id="ob_date">-</b></div>
   <div class="line"><span>المطلوب</span><b id="ob_due">0 ج</b></div>
-  <div class="line"><span>معاك (جيب + محفظة + اتصالات)</span><b id="ob_have">0 ج</b></div>
+  <div class="line"><span>هيبقى معاك (من اللي عندك دلوقتي)</span><b id="ob_have">0 ج</b></div>
+  <div class="line"><span>هيفضل في الابلكيشن (بعد آخر قبض)</span><b id="ob_stuck">0 ج</b></div>
   <div class="line"><span>ناقصك</span><b id="ob_short" style="color:var(--am)">0 ج</b></div>
   <div class="line"><span>لازم تحوّش في اليوم</span><b id="ob_day">0 ج</b></div>
   <div class="line"><span>يعني أوردرات في اليوم</span><b id="ob_ord">0</b></div>
@@ -555,9 +556,13 @@ function renderSide(){
 }
 function sideMove(sign){const a=parseFloat($('sd_amt').value);if(!(a>0))return;side.l.push({a:sign*a,d:dkey()});$('sd_amt').value='';render()}
 function dueDate(){const t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate()),on=m=>new Date(t.getFullYear(),m,Math.min(30,new Date(t.getFullYear(),m+1,0).getDate()));let d=on(t.getMonth());if(d<td)d=on(t.getMonth()+1);return{d,left:Math.round((d-td)/864e5)+1}}
-function renderObl(have,unit){
+function renderObl(total,unit,appDay,cut){
   if(!obl)obl=[{n:'كونتكت ناو',a:1360,c:'',d:''},{n:'فاليو',a:4000,c:'',d:''}];
   const q=dueDate(),cyc=q.d.getFullYear()+'-'+(q.d.getMonth()+1);
+  // فاست بتقبّض 7 أيام بس، فشغل الأيام اللي بعد آخر قبض قبل يوم 30 بيفضل في الابلكيشن
+  const A=Date.UTC(2026,11,17),D=864e5,dueT=Date.UTC(q.d.getFullYear(),q.d.getMonth(),q.d.getDate()),lastPay=A+Math.floor((dueT-A)/(7*D))*7*D;
+  const stuck=Math.max(0,Math.min(q.left,Math.round((dueT-lastPay)/D)+cut))*appDay,have=total-stuck;
+  $('ob_stuck').textContent=j(stuck);
   const due=obl.reduce((a,x)=>a+(x.c===cyc?0:x.a),0),short=Math.max(0,due-have),perDay=short/q.left;
   $('ob_date').textContent=q.d.getDate()+'/'+(q.d.getMonth()+1)+(q.left>1?' · فاضل '+(q.left-1)+' يوم':' · النهارده');
   $('ob_due').textContent=j(due);$('ob_have').textContent=j(have);$('ob_short').textContent=j(short);$('ob_day').textContent=j(perDay);
@@ -721,7 +726,7 @@ function render(){
    renderWd()}
   const pocketNow=hasP?expected+offset:expected;lastEst=pocketNow;
   renderHist(target,recurDay);renderHours();renderWeek();
-  renderObl((hasP?expected+offset:expected)+inapp-wdSum+n('wadj')+recSum-coSum,unit);
+  renderObl((hasP?expected+offset:expected)+inapp-wdSum+n('wadj')+recSum-coSum,unit,Math.max(0,avgOf(d=>{const t=Math.max(0,d.t||0),v=Math.min(Math.max(0,d.v||0),t),nn=Math.min(Math.max(0,d.n||0),t-v);return v*fee+(t-nn)*offer-(d.a||0)-(t+(d.p||0))*cfee})),Math.max(0,n('pcut')));
   $('sb_net').textContent=f(net);$('sb_pocket').textContent=f(hasP?expected+offset:expected);$('sb_proj').textContent=f(projection);$('sb_pct').textContent=f(pct)+'%';
   {const tk=dkey(),to=log[tk]||{};$('q_n').textContent=to.t||0;$('q_s').textContent='ناقصك للالتزامات '+$('ob_short').textContent;$('q_pocket').textContent='المفروض في جيبك: '+j(pocketNow)+' · تبس معاك '+j(tipsLeft)}
   {const cv=$('cd').value.trim();if(cv===''){$('cd_note').textContent='عدّ اللي في جيبك واكتبه، وأنا أقارنه بالمفروض ('+j(pocketNow)+').';$('cdTip').hidden=true;$('cdExp').hidden=true}
