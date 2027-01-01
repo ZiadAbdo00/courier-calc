@@ -525,7 +525,7 @@ const KEY='courier-calc-v1';
 let offset=null;let items=[{n:'الباقة (شهرية)',a:250,d:''},{n:'الهولدر',a:200,d:''},{n:'الأكل',a:205,d:''}];let log={};let tipsList=[];let wdList=[];let coList=[];let lastEst=0;let inappNow=0,wdNow=0;let side=null;let obl=null;const DK=/^\d{4}-\d{1,2}-\d{1,2}$/;const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0,p:0});
 function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o._off=offset;o._items=items;o._tips=tipsList;o._wd=wdList;o._co=coList;o._side=side;o._obl=obl;o._log=log;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});
-  if(Array.isArray(o._obl))obl=o._obl.filter(x=>x&&typeof x.n==='string'&&x.a>0).map(x=>({n:x.n,a:+x.a,c:String(x.c||''),d:String(x.d||'')}));
+  if(Array.isArray(o._obl))obl=o._obl.filter(x=>x&&typeof x.n==='string'&&x.a>0).map(x=>({n:x.n,a:+x.a,c:String(x.c||''),d:String(x.d||''),o:x.o?1:0}));
   {const q=o._side;side=q?{n:Math.max(0,+q.n||0),l:(Array.isArray(q.l)?q.l:[]).filter(x=>x&&isFinite(x.a)&&x.a!==0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''})).map(x=>x.a===1200&&x.d==='2027-1-1'?{a:x.a,d:'2026-12-31'}:x)}:{n:3,l:[{a:1200,d:'2026-12-31'},{a:-200,d:'2027-1-1'}]}}if(Array.isArray(o._wd))wdList=o._wd.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,r:(isFinite(x.r)&&x.r>0)?+x.r:0,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._co))coList=o._co.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(o.wdc)coList=wdList.map(x=>({a:x.a,d:x.d}));if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a)).map(x=>({n:x.n,a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._tips))tipsList=o._tips.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(parseFloat(o.tips)>0)tipsList=[{d:'',a:parseFloat(o.tips)}];if(o._log&&typeof o._log==='object'){log={};for(const k in o._log){if(!DK.test(k))continue;const d=o._log[k]||{};const h={};if(d.h&&typeof d.h==='object')for(const q in d.h){const c=+d.h[q];if(/^\d{1,2}$/.test(q)&&+q<24&&c>0)h[q]=c}log[k]={t:+d.t||0,v:+d.v||0,n:+d.n||0,a:+d.a||0,p:+d.p||0,h}}}else migrate(o)}catch(e){}}
 function migrate(o){
   // أيام اتسجلت قبل ما الحاسبة تحفظ كل يوم لوحده
@@ -558,19 +558,21 @@ function sideMove(sign){const a=parseFloat($('sd_amt').value);if(!(a>0))return;s
 function dueDate(){const t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate()),on=m=>new Date(t.getFullYear(),m,Math.min(30,new Date(t.getFullYear(),m+1,0).getDate()));let d=on(t.getMonth());if(d<td)d=on(t.getMonth()+1);return{d,left:Math.round((d-td)/864e5)+1}}
 function renderObl(total,unit,appDay,cut){
   if(!obl)obl=[{n:'كونتكت ناو',a:1360,c:'',d:''},{n:'فاليو',a:4000,c:'',d:''}];
+  try{if(!localStorage.getItem('courier-valu-dec')){if(!obl.some(x=>x.o&&x.n.includes('ديسمبر')))obl.unshift({n:'فاليو ديسمبر (متأخر)',a:4000,c:'',d:'',o:1});localStorage.setItem('courier-valu-dec','1')}}catch(e){}
   const q=dueDate(),cyc=q.d.getFullYear()+'-'+(q.d.getMonth()+1);
   // فاست بتقبّض 7 أيام بس، فشغل الأيام اللي بعد آخر قبض قبل يوم 30 بيفضل في الابلكيشن
   const A=Date.UTC(2026,11,17),D=864e5,dueT=Date.UTC(q.d.getFullYear(),q.d.getMonth(),q.d.getDate()),lastPay=A+Math.floor((dueT-A)/(7*D))*7*D;
   const stuck=Math.max(0,Math.min(q.left,Math.round((dueT-lastPay)/D)+cut))*appDay,have=total-stuck;
   $('ob_stuck').textContent=j(stuck);
-  const due=obl.reduce((a,x)=>a+(x.c===cyc?0:x.a),0),short=Math.max(0,due-have),perDay=short/q.left;
+  const isPaid=x=>x.o?!!x.c:x.c===cyc;
+  const due=obl.reduce((a,x)=>a+(isPaid(x)?0:x.a),0),short=Math.max(0,due-have),perDay=short/q.left;
   $('ob_date').textContent=q.d.getDate()+'/'+(q.d.getMonth()+1)+(q.left>1?' · فاضل '+(q.left-1)+' يوم':' · النهارده');
   $('ob_due').textContent=j(due);$('ob_have').textContent=j(have);$('ob_short').textContent=j(short);$('ob_day').textContent=j(perDay);
   $('ob_ord').textContent=unit>0?Math.ceil(perDay/unit):0;
   $('sb_due').textContent=f(due);$('sb_short').textContent=f(short);
   const box=$('ob_list');box.textContent='';
   obl.forEach((it,i)=>{
-    const paid=it.c===cyc,row=document.createElement('div');row.className='item';
+    const paid=isPaid(it),row=document.createElement('div');row.className='item';
     const nm=document.createElement('span');nm.className='nm';nm.textContent=it.n+(paid?' · اتدفع ✓':'');
     const am=document.createElement('b');am.textContent=j(it.a);
     const p=document.createElement('button');p.type='button';p.className='day'+(paid?' on':'');p.textContent=paid?'الغِ':'دفعت';
