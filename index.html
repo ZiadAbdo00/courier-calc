@@ -492,10 +492,10 @@ function migrate(o){
     log[ds]={t:oldT-62,v:Math.max(0,(parseFloat(o.visa)||0)-20),n:parseFloat(o.noOffer)||0,a:parseFloat(o.cashAdj)||0};
   }
 }
-function writeDay(){const d=day(sel);d.t=n('total');d.v=n('visa');d.n=n('noOffer');d.a=n('cashAdj')}
+function writeDay(){const d=day(sel);d.t=Math.max(0,n('total')-(d.p||0));d.v=n('visa');d.n=n('noOffer');d.a=n('cashAdj')}
 function showDay(){
   const d=day(sel);
-  $('total').value=d.t||'';$('visa').value=d.v||'';$('noOffer').value=d.n||'';$('cashAdj').value=d.a||'';
+  $('total').value=(d.t||0)+(d.p||0)||'';$('visa').value=d.v||'';$('noOffer').value=d.n||'';$('cashAdj').value=d.a||'';
 }
 function dayLabel(k){const p=k.split('-');return p[2]+'/'+p[1]+(k===dkey()?' · النهارده':'')}
 function renderDays(){
@@ -519,7 +519,7 @@ function render(){
   const cash=total-visa;
   const fee=n('fee'),offer=n('offer'),cfee=n('cfee');
   const sd=day(sel);
-  $('allsum').textContent='إجمالي كل الأيام: '+f(total)+' أوردر (فيزا '+f(visa)+') · اليوم المختار: '+f(sd.t)+' أوردر'+(pend?' · تاسك قيد المراجعة: '+f(pend):'');
+  $('allsum').textContent='إجمالي كل الأيام: '+f(total)+' أوردر (فيزا '+f(visa)+') · اليوم المختار: '+f((sd.t||0)+(sd.p||0))+' أوردر'+(pend?' · تاسك قيد المراجعة: '+f(pend):'');
   $('taskbox').hidden=!(sd.p>0);$('tasktxt').textContent='⏳ تاسك قيد المراجعة في اليوم ده: '+f(sd.p||0)+' (27 ج لكل واحد، مش محسوبين في الربح لحد ما تأكدهم)';
   const cashFee=cash*fee+no*offer+adj,visaFee=visa*fee,offers=(total-no)*offer-adj,gross=cashFee+visaFee+offers;
   renderItems();renderTips();
@@ -582,7 +582,7 @@ function render(){
   // تارجت النهارده
   {const dayGoal=perDay+recurDay,need=unit>0?Math.ceil(dayGoal/unit):0,left=Math.max(0,need-tOrd);
    Wb=haveBefore;Wr=remIncl;
-   $('cashcnt').textContent=Math.max(0,n('total')-n('visa'));$('td_need').textContent=need;$('td_done').textContent=tOrd;$('td_left').textContent=left;
+   $('cashcnt').textContent=Math.max(0,n('total')-(day(sel).p||0)-n('visa'));$('td_need').textContent=need;$('td_done').textContent=tOrd;$('td_left').textContent=left;
    $('td_bar').style.width=(need>0?Math.min(100,tOrd/need*100):100)+'%';
    $('td_note').textContent=target-haveBefore<=0?'وصلت التارجت كله ✓':left>0?'فاضل '+left+' أوردر النهارده (حوالي '+f(left*unit)+' ج صافي) عشان تمشي على الخطة':'خلّصت هدف النهارده ✓ أي أوردر زيادة بيريّحك بكرة'}
   // لو صرفت مبلغ
@@ -775,9 +775,9 @@ function addTips(v){
   if(!(v>0))return;
   tipsList.push({a:v,d:sel});render();toast('اتسجل تبس '+f(v)+' ج',false);
 }
-function addTask(){day(sel).p=(day(sel).p||0)+1;hist.push('task');$('undo').disabled=false;render()}
-function taskOk(){const d=day(sel);if(!(d.p>0))return;d.p--;$('total').value=n('total')+1;$('visa').value=n('visa')+1;render()}
-function taskNo(){const d=day(sel);if(!(d.p>0))return;d.p--;render()}
+function addTask(){day(sel).p=(day(sel).p||0)+1;$('total').value=n('total')+1;hist.push('task');$('undo').disabled=false;render()}
+function taskOk(){const d=day(sel);if(!(d.p>0))return;d.p--;$('visa').value=n('visa')+1;render()}
+function taskNo(){const d=day(sel);if(!(d.p>0))return;d.p--;$('total').value=Math.max(0,n('total')-1);render()}
 function showTab(t){document.querySelectorAll('.tab').forEach(e=>e.hidden=(e.id!=='tab_'+t));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));try{localStorage.setItem('courier-tab',t)}catch(e){}window.scrollTo(0,0)}
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 let toastT=null;
@@ -791,7 +791,7 @@ function bump(kind){
 }
 function undo(){
   const kind=hist.pop();if(!kind)return;
-  if(kind==='task'){const d=day(sel);d.p=Math.max(0,(d.p||0)-1);$('undo').disabled=hist.length===0;render();return}
+  if(kind==='task'){const d=day(sel);if(d.p>0){d.p--;$('total').value=Math.max(0,n('total')-1)}$('undo').disabled=hist.length===0;render();return}
   const hx=hhist.pop();if(hx){const dd=day(hx[0]);if(dd.h&&dd.h[hx[1]]>0)dd.h[hx[1]]--}
   $('total').value=Math.max(0,n('total')-1);
   if(kind==='visa')$('visa').value=Math.max(0,n('visa')-1);
