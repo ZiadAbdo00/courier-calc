@@ -371,6 +371,9 @@ input[type=number]:focus,input[type=text]:focus{outline:2px solid var(--ring)}
   <div class="row" style="margin-top:12px">
     <div><label for="walletbal">رصيد المحفظة في ابلكيشن فاست (اختياري)</label><input autocomplete="off" id="walletbal" type="number" inputmode="decimal" placeholder="اكتب الرصيد اللي ظاهرلك"></div>
   </div>
+  <input type="hidden" id="wadj" value="0">
+  <button id="wfix" type="button" class="btn sm" style="margin-top:10px" hidden>ظبّط على رصيد فاست</button>
+  <button id="wunfix" type="button" class="btn ghost" hidden>الغِ التسوية</button>
   <div class="note" id="w_note"></div>
 </div>
 
@@ -491,13 +494,13 @@ input[type=number]:focus,input[type=text]:focus{outline:2px solid var(--ring)}
 <div class="toast" id="toast" hidden><span id="toasttxt"></span><button type="button" id="toastundo">تراجع</button></div>
 
 <script>
-const IDS=['target','remov','expday','workedov','pocket','fee','offer','cfee','walletbal','pcut'];
+const IDS=['wadj','target','remov','expday','workedov','pocket','fee','offer','cfee','walletbal','pcut'];
 const $=i=>document.getElementById(i);
 const n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
 const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})};
 const j=x=>f(x)+' ج';
 const KEY='courier-calc-v1';
-let offset=null;let items=[{n:'الباقة (شهرية)',a:250,d:''},{n:'الهولدر',a:200,d:''},{n:'الأكل',a:205,d:''}];let log={};let tipsList=[];let wdList=[];let coList=[];let lastEst=0;let side=null;const DK=/^\d{4}-\d{1,2}-\d{1,2}$/;const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0,p:0});
+let offset=null;let items=[{n:'الباقة (شهرية)',a:250,d:''},{n:'الهولدر',a:200,d:''},{n:'الأكل',a:205,d:''}];let log={};let tipsList=[];let wdList=[];let coList=[];let lastEst=0;let inappNow=0,wdNow=0;let side=null;const DK=/^\d{4}-\d{1,2}-\d{1,2}$/;const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let sel=dkey();const day=k=>log[k]||(log[k]={t:0,v:0,n:0,a:0,p:0});
 function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o._off=offset;o._items=items;o._tips=tipsList;o._wd=wdList;o._co=coList;o._side=side;o._log=log;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;IDS.forEach(i=>{if(i in o)$(i).value=o[i]});
   {const q=o._side;side=q?{n:Math.max(0,+q.n||0),l:(Array.isArray(q.l)?q.l:[]).filter(x=>x&&isFinite(x.a)&&x.a!==0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''})).map(x=>x.a===1200&&x.d==='2027-1-1'?{a:x.a,d:'2026-12-31'}:x)}:{n:3,l:[{a:1200,d:'2026-12-31'},{a:-200,d:'2027-1-1'}]}}if(Array.isArray(o._wd))wdList=o._wd.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,r:(isFinite(x.r)&&x.r>0)?+x.r:0,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._co))coList=o._co.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(o.wdc)coList=wdList.map(x=>({a:x.a,d:x.d}));if(typeof o._off==='number')offset=o._off;if(Array.isArray(o._items))items=o._items.filter(x=>x&&typeof x.n==='string'&&isFinite(x.a)).map(x=>({n:x.n,a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));if(Array.isArray(o._tips))tipsList=o._tips.filter(x=>x&&isFinite(x.a)&&x.a>0).map(x=>({a:+x.a,d:(typeof x.d==='string'&&DK.test(x.d))?x.d:''}));else if(parseFloat(o.tips)>0)tipsList=[{d:'',a:parseFloat(o.tips)}];if(o._log&&typeof o._log==='object'){log={};for(const k in o._log){if(!DK.test(k))continue;const d=o._log[k]||{};const h={};if(d.h&&typeof d.h==='object')for(const q in d.h){const c=+d.h[q];if(/^\d{1,2}$/.test(q)&&+q<24&&c>0)h[q]=c}log[k]={t:+d.t||0,v:+d.v||0,n:+d.n||0,a:+d.a||0,p:+d.p||0,h}}}else migrate(o)}catch(e){}}
@@ -663,7 +666,8 @@ function render(){
    $('pay_amt').textContent=j(amt);$('pay_last').textContent=ds(lastP);$('pay_late').textContent=j(late);$('pay_real').textContent=j(projection-late);
    $('pay_note').textContent='كل قبض فيه فلوس 7 أيام بس. القبض بينزل في الحساب/المحفظة من 3 لـ5 العصر في يوم القبض، والكاش اللي بتاخده من الزبون بيبقى في جيبك على طول. اللي بيتأخر بس هو فلوس الفيزا (حوالي 20 ج للأوردر الفيزا). لما القبض ينزل سجّله في كارت المحفظة بزرار "سحبت" وقارن المبلغ بالتقدير، ولو اختلف عدّل خانة "كام يوم قبله".'}
   // المحفظة
-  {const expW=inapp-wdSum;$('w_exp').textContent=j(expW);$('w_wd').textContent=j(wdSum);$('w_etis').textContent=j(recSum-coSum);
+  {inappNow=inapp;wdNow=wdSum;const expW=inapp-wdSum+n('wadj');$('wunfix').hidden=!n('wadj');$('wunfix').textContent='الغِ التسوية ('+(n('wadj')>0?'+':'')+f(n('wadj'))+' ج)';
+   $('wfix').hidden=$('walletbal').value.trim()===''||Math.abs(n('walletbal')-expW)<1.5;$('w_exp').textContent=j(expW);$('w_wd').textContent=j(wdSum);$('w_etis').textContent=j(recSum-coSum);
    const wb=$('walletbal').value.trim();
    if(wb===''){$('w_note').textContent='اكتب رصيد المحفظة اللي ظاهرلك في الابلكيشن وأنا أقارنه بحسابك.'}
    else{const dv=n('walletbal')-expW;
@@ -847,6 +851,8 @@ $('addCash27').addEventListener('click',()=>bump('cash27'));
 $('undo').addEventListener('click',()=>{undo();$('toast').hidden=true});
 $('toastundo').addEventListener('click',()=>{undo();$('toast').hidden=true});
 $('addTask').addEventListener('click',addTask);
+$('wfix').addEventListener('click',()=>{const a=inappNow-wdNow+n('wadj');$('wadj').value=Math.round((n('wadj')+n('walletbal')-a)*100)/100;render()});
+$('wunfix').addEventListener('click',()=>{$('wadj').value=0;render()});
 $('sd_add').addEventListener('click',()=>{side.n++;render()});
 $('sd_del').addEventListener('click',()=>{if(side.n>0){side.n--;render()}});
 $('sd_got').addEventListener('click',()=>sideMove(1));
