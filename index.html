@@ -656,12 +656,12 @@ function render(){
    const cut=Math.max(0,n('pcut')),dw=(t,v,nn,a,p)=>{t=Math.max(0,t);v=Math.min(Math.max(0,v),t);return v*fee+(t-Math.min(Math.max(0,nn),t-v))*offer-a-(t+p)*cfee};
    const upto=lim=>{let sm=0;for(const key in log){const p=key.split('-').map(Number),tm=new Date(p[0],p[1]-1,p[2]).getTime();if(tm<=lim){const d=log[key];sm+=dw(d.t||0,d.v||0,d.n||0,d.a||0,d.p||0)}}return sm};
    const all=upto(1e15),cutNext=nextP-cut*DAY;
-   const amt=Math.max(0,upto(cutNext)-wdSum);
+   const amt=Math.max(0,upto(cutNext)-upto(cutNext-7*DAY));
    const lateDays=Math.max(0,Math.round((eom-(lastP-cut*DAY))/DAY));
    const avgW=doneKeys.length?doneKeys.reduce((a,k)=>{const d=log[k];return a+dw(d.t||0,d.v||0,d.n||0,d.a||0,d.p||0)},0)/doneKeys.length:0,late=Math.max(0,lateDays*avgW);
    $('pay_next').textContent=ds(nextP)+(nextP===td0?' (النهارده)':' · بعد '+Math.round((nextP-td0)/DAY)+' يوم');
    $('pay_amt').textContent=j(amt);$('pay_last').textContent=ds(lastP);$('pay_late').textContent=j(late);$('pay_real').textContent=j(projection-late);
-   $('pay_note').textContent='القبض بينزل في الحساب/المحفظة من 3 لـ5 العصر في يوم القبض، والكاش اللي بتاخده من الزبون بيبقى في جيبك على طول. اللي بيتأخر بس هو فلوس الفيزا (حوالي 20 ج للأوردر الفيزا). لما القبض ينزل سجّله في كارت المحفظة بزرار "سحبت" وقارن المبلغ بالتقدير، ولو اختلف عدّل خانة "كام يوم قبله".'}
+   $('pay_note').textContent='كل قبض فيه فلوس 7 أيام بس. القبض بينزل في الحساب/المحفظة من 3 لـ5 العصر في يوم القبض، والكاش اللي بتاخده من الزبون بيبقى في جيبك على طول. اللي بيتأخر بس هو فلوس الفيزا (حوالي 20 ج للأوردر الفيزا). لما القبض ينزل سجّله في كارت المحفظة بزرار "سحبت" وقارن المبلغ بالتقدير، ولو اختلف عدّل خانة "كام يوم قبله".'}
   // المحفظة
   {const expW=inapp-wdSum;$('w_exp').textContent=j(expW);$('w_wd').textContent=j(wdSum);$('w_etis').textContent=j(recSum-coSum);
    const wb=$('walletbal').value.trim();
